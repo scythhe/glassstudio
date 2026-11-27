@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ka" data-lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>კატალოგი · მინის სახეობები — Glass Studio</title>
+<meta name="description" content="მინის სახეობები: გამჭვირვალე, ექსტრა-ნათელი, მქრქალი, რიფლიანი, ტონირებული, ლამინირებული და სარკე. Glass types catalogue.">
+<meta name="theme-color" content="#09090a">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script async id="lenis-js" src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+</head>
+<body data-page="catalogue">
+<div id="site-header"></div>
+<script src="js/main.js"></script>
+
+<main>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumb"><a href="index.html">Glass Studio</a> / <span class="l-ka">კატალოგი</span><span class="l-en">Catalogue</span></div>
+      <div class="phero-grid">
+        <h1 class="h-xxl silver" data-split><span class="l-ka">კატალოგი</span><span class="l-en">Catalogue</span></h1>
+        <p class="lead" data-reveal><span class="l-ka">მინის სახეობები — გამჭვირვალედან სარკემდე. გადაატარე კურსორი ნიმუშზე და შეადარე, როგორ ცვლის თითოეული მინა სივრცეს.</span><span class="l-en">Glass types — from crystal clear to mirror. Move across each sample to compare how every glass changes the space.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="filters" id="filters" role="group" aria-label="Filter"></div>
+      <div class="cat-grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="bgimg" data-py="80"></div>
+    <div class="wrap">
+      <span class="eyebrow"><span class="l-ka">ნიმუშები</span><span class="l-en">Samples</span></span>
+      <h2 class="h-xl" style="margin-top:24px" data-split><span class="l-ka">ნახე მინა ცოცხლად</span><span class="l-en">See the glass in person</span></h2>
+      <p data-reveal><span class="l-ka">აზომვის ვიზიტზე მენეჯერს მოაქვს ყველა სახეობის ნიმუში — აირჩიე საკუთარ სივრცეში.</span><span class="l-en">At the measurement visit our manager brings samples of every type — choose in your own space.</span></p>
+      <div class="cta-actions" data-reveal>
+        <a class="btn btn-solid" href="buy.html"><span class="l-ka">ფასის გამოთვლა</span><span class="l-en">Get a price</span></a>
+        <a class="btn btn-glass glass" href="contact.html"><span class="l-ka">აზომვის დაჯავშნა</span><span class="l-en">Book a visit</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const T = GS.T;
+  const PROD = { shower: ['საშხაპე', 'Shower'], partition: ['ტიხარი', 'Partition'], mirror: ['სარკე', 'Mirror'], railing: ['მოაჯირი', 'Railing'] };
+  const PRIV = { 0: ['არა', 'None'], 1: ['ნაწილობრივი', 'Partial'], 2: ['სრული', 'Full'] };
+  const TYPES = [
+    { k: 'clear', c: 'clear', img: 'r-partition.jpg', ka: 'გამჭვირვალე', en: 'Clear', dka: 'კლასიკური წრთობილი მინა — მაქსიმალური ხედი და სინათლე. უნივერსალური არჩევანი ნებისმიერი პროდუქტისთვის.', den: 'Classic tempered glass — maximum view and light. The universal choice for every product.', th: '6–12 mm', priv: 0, add: 0, for: ['shower', 'partition', 'railing'], go: 'p=shower&glass=clear' },
+    { k: 'extra', c: 'clear', img: 'r-partition.jpg', ka: 'ექსტრა-ნათელი', en: 'Extra-clear', dka: 'დაბალი რკინის შემცველობის მინა (Optiwhite) — მწვანე ელფერის გარეშე, ბროლივით სუფთა კიდით.', den: 'Low-iron glass (Optiwhite) — no green tint, crystal-pure edges.', th: '6–12 mm', priv: 0, add: 70, for: ['shower', 'partition', 'railing'], go: 'p=shower&glass=extra', badge: ['პოპულარული', 'Popular'] },
+    { k: 'frosted', c: 'privacy', img: 'r-shower.jpg', ka: 'მქრქალი (სატინი)', en: 'Frosted satin', dka: 'რბილი, დიფუზიური სინათლე და სრული კონფიდენციალურობა. ხავერდოვანი, ადვილად მოსავლელი ზედაპირი.', den: 'Soft diffused light and full privacy. A velvety, easy-care surface.', th: '6–12 mm', priv: 2, add: 60, for: ['shower', 'partition', 'railing'], go: 'p=shower&glass=frosted' },
+    { k: 'fluted', c: 'privacy', img: 'r-shower.jpg', ka: 'რიფლიანი', en: 'Fluted', dka: 'ვერტიკალური ფაქტურა, რომელიც სინათლეს თამაშობს და სილუეტს რბილად ფარავს.', den: 'A vertical reeded texture that plays with light and softly veils silhouettes.', th: '8–10 mm', priv: 1, add: 140, for: ['shower', 'partition'], go: 'p=shower&glass=fluted', badge: ['ტრენდი', 'Trending'] },
+    { k: 'grey', c: 'tinted', img: 'r-mirror.jpg', ka: 'ნაცრისფერი ტონირებული', en: 'Grey tinted', dka: 'თანამედროვე, მუქი ელფერი — შავ ფურნიტურასთან და ბნელ ინტერიერთან იდეალური.', den: 'A modern smoky tone — perfect with matte black hardware and dark interiors.', th: '8–10 mm', priv: 1, add: 90, for: ['shower', 'partition', 'railing'], go: 'p=shower&glass=grey' },
+    { k: 'bronze', c: 'tinted', img: 'r-mirror.jpg', ka: 'ბრინჯაოს ტონირებული', en: 'Bronze tinted', dka: 'თბილი ელფერი, რომელიც ერწყმის ქვას, ხეს და ოქროსფერ დეტალებს.', den: 'A warm tone that pairs with stone, wood and gold details.', th: '8–10 mm', priv: 1, add: 90, for: ['shower', 'partition', 'railing'], go: 'p=partition&glass=bronze' },
+    { k: 'laminated', c: 'safety', img: 'r-railing.jpg', ka: 'ლამინირებული (ტრიპლექსი)', en: 'Laminated safety', dka: 'ორი ფენა მინა უსაფრთხოების აპკით — დაზიანების შემთხვევაშიც ადგილზე რჩება. სავალდებულოა მოაჯირებისთვის.', den: 'Two glass layers bonded by a safety interlayer — stays in place even if broken. Required for railings.', th: '8.8.2 – 12.12.2', priv: 0, add: null, from: 480, for: ['railing', 'partition'], go: 'p=railing' },
+    { k: 'm-silver', c: 'mirror', img: 'r-shelves.jpg', ka: 'სარკე · ვერცხლისფერი', en: 'Mirror · Silver', dka: 'ნეიტრალური, ზუსტი ანარეკლი. კლასიკა სააბაზანოსა და მისაღებისთვის.', den: 'Neutral, true reflection. The classic for bathrooms and living spaces.', th: '4–6 mm', priv: 2, add: 0, for: ['mirror'], go: 'p=mirror&tint=silver' },
+    { k: 'm-grey', c: 'mirror', img: 'r-shelves.jpg', ka: 'სარკე · გრაფიტი', en: 'Mirror · Graphite', dka: 'მუქი, დრამატული ანარეკლი — მინიმალისტურ და ბნელ ინტერიერში.', den: 'A dark, dramatic reflection for minimalist and moody interiors.', th: '4–6 mm', priv: 2, add: 55, for: ['mirror'], go: 'p=mirror&tint=grey' },
+    { k: 'm-bronze', c: 'mirror', img: 'r-shelves.jpg', ka: 'სარკე · ბრინჯაო', en: 'Mirror · Bronze', dka: 'თბილი, ოქროსფერი ანარეკლი, რომელიც სივრცეს სიმყუდროვეს მატებს.', den: 'A warm golden reflection that adds intimacy to a room.', th: '4–6 mm', priv: 2, add: 55, for: ['mirror'], go: 'p=mirror&tint=bronze' },
+    { k: 'm-antique', c: 'mirror', img: 'r-shelves.jpg', ka: 'სარკე · ანტიკური', en: 'Mirror · Antique', dka: 'ვინტაჟური, ლაქოვანი ზედაპირი — დეკორატიული აქცენტი კედელზე.', den: 'A vintage, mottled surface — a decorative accent wall.', th: '4–6 mm', priv: 2, add: 120, for: ['mirror'], go: 'p=mirror&tint=antique' },
+  ];
+  const CATS = [['all', 'ყველა', 'All'], ['clear', 'გამჭვირვალე', 'Transparent'], ['privacy', 'კონფიდენციალური', 'Privacy'], ['tinted', 'ტონირებული', 'Tinted'], ['safety', 'უსაფრთხო', 'Safety'], ['mirror', 'სარკე', 'Mirror']];
+  const grid = document.getElementById('grid'), filters = document.getElementById('filters');
+
+  filters.innerHTML = CATS.map(([k, ka, en]) => `<button class="chip" data-c="${k}" aria-pressed="false">${T(ka, en)}<sup>${k === 'all' ? TYPES.length : TYPES.filter(i => i.c === k).length}</sup></button>`).join('');
+  grid.innerHTML = TYPES.map((t, i) => {
+    const price = t.add === null ? T(`₾ ${t.from}-დან / მ²`, `from ₾ ${t.from} / m²`) : t.add ? T(`+₾ ${t.add} / მ²`, `+₾ ${t.add} / m²`) : T('საბაზისო ფასი', 'Base price');
+    return `<article class="gcard" data-c="${t.c}" style="--vt:g-${i}" data-reveal>
+      <div class="gsample" style="background-image:url(assets/img/${t.img})">
+        <div class="gpane" data-g="${t.k}"><i class="gedge"></i></div>
+        <span class="gtag glass">${String(i + 1).padStart(2, '0')}</span>
+        ${t.badge ? `<span class="badge glass">${T(t.badge[0], t.badge[1])}</span>` : ''}
+        <span class="ghint">${T('← გადაატარე →', '← move →')}</span>
+      </div>
+      <div class="body">
+        <div class="row"><h3>${T(t.ka, t.en)}</h3><span class="price">${price}</span></div>
+        <p>${T(t.dka, t.den)}</p>
+        <dl class="gspec">
+          <div><dt>${T('სისქე', 'Thickness')}</dt><dd>${t.th}</dd></div>
+          <div><dt>${T('კონფიდენციალურობა', 'Privacy')}</dt><dd><span class="pbar p${t.priv}"><i></i><i></i></span>${T(PRIV[t.priv][0], PRIV[t.priv][1])}</dd></div>
+          <div><dt>${T('პროდუქტი', 'Use')}</dt><dd>${t.for.map(f => T(PROD[f][0], PROD[f][1])).join(' · ')}</dd></div>
+        </dl>
+        <div class="acts"><a class="link" href="buy.html?${t.go}">${T('ცადე კალკულატორში', 'Try it in the calculator')} ${GS.ARROW}</a></div>
+      </div>
+    </article>`;
+  }).join('');
+
+  // interactive sample: the glass pane follows the pointer like a before/after slider
+  grid.querySelectorAll('.gsample').forEach(s => {
+    const set = (x) => s.style.setProperty('--split', Math.max(6, Math.min(94, x)) + '%');
+    s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); });
+    s.addEventListener('pointerleave', () => s.style.removeProperty('--split'));
+  });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+  grid.querySelectorAll('[data-reveal]').forEach((el, i) => { el.style.setProperty('--d', (i % 3) * .08 + 's'); io.observe(el); });
+
+  const apply = (c, push) => {
+    const run = () => {
+      filters.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+      grid.querySelectorAll('.gcard').forEach(card => { card.hidden = c !== 'all' && card.dataset.c !== c; card.classList.add('in'); });
+    };
+    document.startViewTransition && push ? document.startViewTransition(run) : run();
+    if (push) history.replaceState(null, '', c === 'all' ? location.pathname : '#' + c);
+  };
+  filters.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) apply(b.dataset.c, true); });
+  const fromHash = () => { const h = location.hash.slice(1); apply(CATS.some(([k]) => k === h) ? h : 'all', false); };
+  fromHash();
+  addEventListener('hashchange', () => { fromHash(); GS.scrollTo('#filters'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ka" data-lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>კონტაქტი — Glass Studio</title>
+<meta name="description" content="დაუკავშირდით Glass Studio-ს — უფასო აზომვა და კონსულტაცია. Contact Glass Studio.">
+<meta name="theme-color" content="#09090a">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script async id="lenis-js" src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+</head>
+<body data-page="contact">
+<div id="site-header"></div>
+<script src="js/main.js"></script>
+
+<main>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumb"><a href="index.html">Glass Studio</a> / <span class="l-ka">კონტაქტი</span><span class="l-en">Contacts</span></div>
+      <div class="phero-grid">
+        <h1 class="h-xxl silver" data-split><span class="l-ka">კონტაქტი</span><span class="l-en">Contact</span></h1>
+        <p class="lead" data-reveal><span class="l-ka">დაგვიტოვეთ შეტყობინება — მენეჯერი დაგიკავშირდებათ 1 სამუშაო საათში. აზომვა თბილისში უფასოა.</span><span class="l-en">Leave a message — a manager will reply within one business hour. Measurement in Tbilisi is free.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:20px">
+    <div class="wrap contact-grid">
+      <div class="cinfo" data-reveal>
+        <div><h5><span class="l-ka">ტელეფონი</span><span class="l-en">Phone</span></h5><a href="tel:+995555000000">+995 555 00 00 00</a></div>
+        <div><h5>Email</h5><a href="mailto:info@glassstudio.ge">info@glassstudio.ge</a></div>
+        <div><h5><span class="l-ka">შოურუმი</span><span class="l-en">Showroom</span></h5><p><span class="l-ka">თბილისი, საქართველო</span><span class="l-en">Tbilisi, Georgia</span></p></div>
+        <div><h5><span class="l-ka">სამუშაო საათები</span><span class="l-en">Hours</span></h5><p><span class="l-ka">ორშ–შაბ 10:00–19:00</span><span class="l-en">Mon–Sat 10:00–19:00</span></p></div>
+        <div class="map" aria-label="Map">
+          <svg class="river" viewBox="0 0 400 250" preserveAspectRatio="none"><path d="M-10 200C60 170 90 120 150 125S240 160 290 110 360 40 420 30" fill="none" stroke="rgba(168,223,226,.25)" stroke-width="10"/><path d="M0 60L400 140M120 0L200 250M280 0L330 250" stroke="rgba(255,255,255,.06)" stroke-width="3"/></svg>
+          <span class="pin"></span><span class="pin-l">Glass Studio</span>
+        </div>
+      </div>
+
+      <form class="form" data-demo data-reveal style="--d:.1s">
+        <h2 class="h-m full"><span class="l-ka">მოგვწერეთ</span><span class="l-en">Write to us</span></h2>
+        <div class="fld"><label for="c-name"><span class="l-ka">სახელი</span><span class="l-en">Name</span></label><input id="c-name" name="name" required autocomplete="name"></div>
+        <div class="fld"><label for="c-phone"><span class="l-ka">ტელეფონი</span><span class="l-en">Phone</span></label><input id="c-phone" name="phone" type="tel" required autocomplete="tel"></div>
+        <div class="fld"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email"></div>
+        <div class="fld"><label for="c-prod"><span class="l-ka">პროდუქტი</span><span class="l-en">Product</span></label>
+          <select id="c-prod" name="product">
+            <option>მინის საშხაპე / Glass shower</option>
+            <option>ტიხარი / Partition</option>
+            <option>სარკე / Mirror</option>
+            <option>მოაჯირები / Railings</option>
+            <option>სხვა / Other</option>
+          </select></div>
+        <div class="fld full"><label for="c-msg"><span class="l-ka">შეტყობინება</span><span class="l-en">Message</span></label><textarea id="c-msg" name="message" rows="4"></textarea></div>
+        <label class="check full"><input type="checkbox" name="measure"> <span><span class="l-ka">მსურს უფასო აზომვის დაჯავშნა</span><span class="l-en">I'd like to book a free measurement</span></span></label>
+        <div class="full"><button class="btn btn-solid" type="submit"><span class="l-ka">გაგზავნა</span><span class="l-en">Send message</span></button></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+</body>
+</html>

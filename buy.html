@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ka" data-lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>შეძენა · ფასის კალკულატორი — Glass Studio</title>
+<meta name="description" content="გამოთვალე მინის საშხაპის, ტიხრის, სარკის ან მოაჯირის ფასი ონლაინ. Calculate the price of your glass shower, partition, mirror or railing online.">
+<meta name="theme-color" content="#09090a">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/buy.css">
+<script async id="lenis-js" src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script defer src="js/pricing.js"></script>
+<script defer src="js/calc.js"></script>
+</head>
+<body data-page="buy">
+<div id="site-header"></div>
+<script src="js/main.js"></script>
+
+<main>
+  <!-- BUY HEADER -->
+  <section class="phero buy-hero" id="buy">
+    <div class="wrap">
+      <div class="crumb"><a href="index.html">Glass Studio</a> / <span class="l-ka">შეძენა</span><span class="l-en">Buy</span></div>
+      <div class="phero-grid">
+        <h1 class="h-xxl silver" data-split><span class="l-ka">შეძენა</span><span class="l-en">Buy</span></h1>
+        <p class="lead" data-reveal><span class="l-ka">აირჩიე პროდუქტი, მიუთითე ზომები და მინის ტიპი — ფასი გამოითვლება მყისიერად. ონლაინ შეკვეთაზე −5% ფასდაკლება და უფასო აზომვა.</span><span class="l-en">Choose a product, set the size and glass — your price updates instantly. Online orders get −5% and a free on-site measurement.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="buy-sec">
+    <div class="wrap">
+      <nav class="steps" id="buy-steps" aria-label="Steps">
+        <button class="stepi on" data-go="1"><b>01</b><span class="l-ka">პროდუქტი</span><span class="l-en">Product</span></button>
+        <button class="stepi" data-go="2" disabled><b>02</b><span class="l-ka">კონფიგურაცია</span><span class="l-en">Configure</span></button>
+        <button class="stepi" data-go="3" disabled><b>03</b><span class="l-ka">შეკვეთა</span><span class="l-en">Order</span></button>
+        <i class="steps-bar"></i>
+      </nav>
+
+      <!-- STEP 1 -->
+      <div class="bstep" data-step="1">
+        <h2 class="h-m step-title"><span class="l-ka">რომელი პროდუქტი გაინტერესებთ?</span><span class="l-en">Which product are you interested in?</span></h2>
+        <div class="picks" id="picks"></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="bstep" data-step="2" hidden>
+        <div class="cfg">
+          <div class="cfg-left">
+            <div class="stage" id="stage">
+              <div class="stage-top">
+                <div class="stage-prod"><img id="cfgImg" alt=""><span id="cfgTitle"></span></div>
+                <span class="live"><i></i><span class="l-ka">ცოცხალი პრევიუ</span><span class="l-en">Live preview</span></span>
+              </div>
+              <svg id="stageSvg" viewBox="0 0 640 440" role="img" aria-label="Product preview">
+                <defs>
+                  <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1918"/><stop offset="1" stop-color="#121212"/></linearGradient>
+                  <linearGradient id="gFrost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f4" stop-opacity=".8"/><stop offset="1" stop-color="#c3cdd0" stop-opacity=".62"/></linearGradient>
+                  <pattern id="gFlute" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="rgba(190,215,218,.24)"/><rect width="1.6" height="10" fill="rgba(255,255,255,.42)"/><rect x="4.5" width="3.5" height="10" fill="rgba(0,0,0,.2)"/></pattern>
+                  <linearGradient id="mSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f888f"/><stop offset=".42" stop-color="#d9dee2"/><stop offset=".5" stop-color="#9aa3aa"/><stop offset="1" stop-color="#5a6268"/></linearGradient>
+                  <linearGradient id="mGrey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3034"/><stop offset=".45" stop-color="#6d7378"/><stop offset=".52" stop-color="#3a3f43"/><stop offset="1" stop-color="#1f2225"/></linearGradient>
+                  <linearGradient id="mBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d3524"/><stop offset=".45" stop-color="#a57f58"/><stop offset=".52" stop-color="#6a4c33"/><stop offset="1" stop-color="#3a281b"/></linearGradient>
+                  <radialGradient id="mAntique" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#cfc6b4"/><stop offset=".5" stop-color="#8e8574"/><stop offset="1" stop-color="#4b463d"/></radialGradient>
+                  <linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                  <radialGradient id="glareG"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+                  <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+                </defs>
+                <g id="geo"></g>
+                <g clip-path="url(#gclip)" class="sheen-layer" pointer-events="none">
+                  <g transform="skewX(-18)"><rect x="-200" y="-100" width="120" height="700" fill="url(#sheenG)"><animateTransform attributeName="transform" type="translate" from="-100 0" to="1100 0" dur="4.8s" repeatCount="indefinite"/></rect></g>
+                  <circle id="glare" r="130" cx="-300" cy="-300" fill="url(#glareG)"/>
+                </g>
+                <g id="anno"></g>
+              </svg>
+              <div class="stage-foot"><span id="lead"></span><span class="l-ka">ავტომატური მასშტაბი · ფიგურა 175 სმ</span><span class="l-en">Auto-scaled · 175 cm figure</span></div>
+            </div>
+
+            <div class="total-card glass">
+              <div>
+                <span class="eyebrow"><span class="l-ka">სავარაუდო ფასი</span><span class="l-en">Estimated price</span></span>
+                <div class="total" id="total">₾ 0</div>
+                <div class="monthly" id="monthly"></div>
+              </div>
+              <button class="btn btn-solid" id="toOrder"><span class="l-ka">შეკვეთა</span><span class="l-en">Order now</span> <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button>
+            </div>
+          </div>
+
+          <div class="cfg-right">
+            <div id="ctrls"></div>
+            <details class="breakdown" open>
+              <summary><span class="l-ka">ფასის დეტალები</span><span class="l-en">Price breakdown</span></summary>
+              <ul class="lines" id="lines"></ul>
+              <p class="muted small"><span class="l-ka">ფასები მოიცავს დღგ-ს. საბოლოო ფასი დასტურდება უფასო აზომვის შემდეგ.</span><span class="l-en">Prices include VAT. The final price is confirmed after a free on-site measurement.</span></p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="bstep" data-step="3" hidden>
+        <div class="order">
+          <aside class="sum" id="sumBox"></aside>
+          <form class="form" id="orderForm" novalidate>
+            <h2 class="h-m full"><span class="l-ka">საკონტაქტო ინფორმაცია</span><span class="l-en">Your details</span></h2>
+            <div class="fld"><label for="o-name"><span class="l-ka">სახელი, გვარი</span><span class="l-en">Full name</span></label><input id="o-name" name="name" required autocomplete="name"></div>
+            <div class="fld"><label for="o-phone"><span class="l-ka">ტელეფონი</span><span class="l-en">Phone</span></label><input id="o-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+995 5__ __ __ __"></div>
+            <div class="fld"><label for="o-email">Email</label><input id="o-email" name="email" type="email" autocomplete="email"></div>
+            <div class="fld"><label for="o-city"><span class="l-ka">ქალაქი / მისამართი</span><span class="l-en">City / address</span></label><input id="o-city" name="address" autocomplete="street-address"></div>
+            <div class="fld"><label for="o-date"><span class="l-ka">სასურველი აზომვის თარიღი</span><span class="l-en">Preferred measurement date</span></label><input id="o-date" name="date" type="date"></div>
+            <div class="fld"><label for="o-pay"><span class="l-ka">გადახდის მეთოდი</span><span class="l-en">Payment method</span></label>
+              <select id="o-pay" name="payment"><option value="card">Card / Bank transfer</option><option value="installment">Installment 0% · 12</option><option value="cash">Cash on installation</option></select></div>
+            <div class="fld full"><label for="o-msg"><span class="l-ka">კომენტარი</span><span class="l-en">Comment</span></label><textarea id="o-msg" name="comment" rows="3"></textarea></div>
+            <label class="check full"><input type="checkbox" required> <span><span class="l-ka">ვეთანხმები პერსონალური მონაცემების დამუშავებას შეკვეთის მიზნით.</span><span class="l-en">I agree to my details being processed to handle this order.</span></span></label>
+            <div class="full order-acts">
+              <button type="button" class="link" id="backCfg">← <span class="l-ka">კონფიგურაცია</span><span class="l-en">Back to configuration</span></button>
+              <button class="btn btn-solid" type="submit"><span class="l-ka">შეკვეთის გაგზავნა</span><span class="l-en">Send order request</span></button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="bstep" data-step="4" hidden>
+        <div class="ok">
+          <div class="ok-pane" aria-hidden="true"></div>
+          <span class="eyebrow"><span class="l-ka">შეკვეთა მიღებულია</span><span class="l-en">Request received</span></span>
+          <h2 class="h-xl"><span class="l-ka">მადლობა, <span id="okName"></span>!</span><span class="l-en">Thank you!</span></h2>
+          <p class="lead"><span class="l-ka">შეკვეთის ნომერი</span><span class="l-en">Order number</span> <b id="okId" class="cyan"></b> · <span id="okTotal"></span>.<br><span class="l-ka">მენეჯერი დაგიკავშირდებათ 1 სამუშაო საათში აზომვის დროის შესათანხმებლად.</span><span class="l-en">A manager will call you within one business hour to book the measurement.</span></p>
+          <div class="cta-actions" style="justify-content:flex-start;margin-top:34px">
+            <button class="btn btn-solid" id="again"><span class="l-ka">ახალი გამოთვლა</span><span class="l-en">New calculation</span></button>
+            <a class="btn btn-glass glass" href="index.html"><span class="l-ka">მთავარზე დაბრუნება</span><span class="l-en">Back to home</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- mobile sticky price -->
+  <div class="mbar glass"><div><small><span class="l-ka">ფასი</span><span class="l-en">Price</span></small><b id="mTotal">₾ 0</b></div><button class="btn btn-solid" id="mToOrder"><span class="l-ka">შეკვეთა</span><span class="l-en">Order</span></button></div>
+</main>
+
+<div id="site-footer"></div>
+</body>
+</html>
