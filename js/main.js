@@ -23,7 +23,7 @@
   <div class="topbar">
     <div class="wrap">
       <div class="tb-l">
-        <a href="tel:+995555000000">+995 555 00 00 00</a>
+        <a href="tel:+995598293386">+995 598 29 33 86</a>
         <a href="buy.html">${T('უფასო აზომვა თბილისში', 'Free measurement in Tbilisi')}</a>
       </div>
       <div class="lang" role="group" aria-label="Language">
@@ -47,7 +47,7 @@
   </header>
   <div class="mmenu" aria-hidden="true">
     ${[...NAV, ['buy', 'buy.html', 'შეძენა', 'Buy']].map(([k, h, ka, en], i) => `<a href="${h}"><span style="transition-delay:${i * 60 + 200}ms">${T(ka, en)}</span></a>`).join('')}
-    <div class="mm-foot"><span>+995 555 00 00 00</span><span>info@glassstudio.ge</span></div>
+    <div class="mm-foot"><span>+995 598 29 33 86</span><span>info@glassstudio.ge</span></div>
   </div>
   <a class="buy-fab glass" href="buy.html#buy" data-magnetic aria-label="Buy">
     <span class="fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l3 2-2 14 7-3 7 3-2-14 3-2"/><path d="M9 4l3 3 3-3"/></svg></span>
@@ -62,7 +62,7 @@
       <div class="ftr-top">
         <div class="ftr-brand">
           <img src="assets/img/logo-lockup.jpg" alt="Glass Studio">
-          <p>${T('მინის პროდუქციის დიზაინი და მონტაჟი. საშხაპეები, ტიხრები, სარკეები და მოაჯირები — თქვენს სივრცეზე მორგებული.', 'Design and installation of glass products. Showers, partitions, mirrors and railings — tailored to your space.')}</p>
+          <p>${T('მინის პროდუქციის დიზაინი და მონტაჟი. საშხაპეები, ტიხრები, სარკეები და მოაჯირები - თქვენს სივრცეზე მორგებული.', 'Design and installation of glass products. Showers, partitions, mirrors and railings - tailored to your space.')}</p>
         </div>
         <div><h5>${T('ნავიგაცია', 'Navigate')}</h5><ul>
           ${NAV.map(([k, h, ka, en]) => `<li><a href="${h}">${T(ka, en)}</a></li>`).join('')}
@@ -73,7 +73,7 @@
           <li><a href="products.html#mirror">${T('სარკე', 'Mirror')}</a></li>
           <li><a href="products.html#railing">${T('მოაჯირები', 'Railings')}</a></li></ul></div>
         <div><h5>${T('კონტაქტი', 'Contact')}</h5><ul>
-          <li><a href="tel:+995555000000">+995 555 00 00 00</a></li>
+          <li><a href="tel:+995598293386">+995 598 29 33 86</a></li>
           <li><a href="mailto:info@glassstudio.ge">info@glassstudio.ge</a></li>
           <li>${T('თბილისი, საქართველო', 'Tbilisi, Georgia')}</li>
           <li class="muted">${T('ორშ–შაბ 10:00–19:00', 'Mon–Sat 10:00–19:00')}</li></ul></div>

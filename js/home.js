@@ -26,10 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
   /* glass lab */
   const INFO = {
     clear: ['გამჭვირვალე წრთობილი მინა', 'Clear tempered glass', 'კლასიკური არჩევანი საშხაპეებისა და ტიხრებისთვის. 8–12 მმ.', 'The classic choice for showers and partitions. 8–12 mm.', 0],
-    extra: ['ექსტრა-ნათელი (Optiwhite)', 'Extra-clear (low-iron)', 'მწვანე ელფერის გარეშე — მაქსიმალური სისუფთავე და ბრწყინვალება.', 'No green edge tint — maximum purity and brilliance.', 70],
+    extra: ['ექსტრა-ნათელი (Optiwhite)', 'Extra-clear (low-iron)', 'მწვანე ელფერის გარეშე - მაქსიმალური სისუფთავე და ბრწყინვალება.', 'No green edge tint - maximum purity and brilliance.', 70],
     frosted: ['მქრქალი (სატინი)', 'Frosted (satin)', 'სრული კონფიდენციალურობა რბილი, დიფუზიური სინათლით.', 'Full privacy with soft, diffused light.', 60],
-    fluted: ['რიფლიანი მინა', 'Fluted glass', 'ვერტიკალური ფაქტურა — დეკორატიული და ნაწილობრივ დამფარავი.', 'Vertical reeded texture — decorative with partial privacy.', 140],
-    grey: ['ნაცრისფერი ტონირებული', 'Grey tinted', 'თანამედროვე, მუქი ელფერი — შავ ფურნიტურასთან იდეალური.', 'Modern smoky tone — perfect with matte black hardware.', 90],
+    fluted: ['რიფლიანი მინა', 'Fluted glass', 'ვერტიკალური ფაქტურა - დეკორატიული და ნაწილობრივ დამფარავი.', 'Vertical reeded texture - decorative with partial privacy.', 140],
+    grey: ['ნაცრისფერი ტონირებული', 'Grey tinted', 'თანამედროვე, მუქი ელფერი - შავ ფურნიტურასთან იდეალური.', 'Modern smoky tone - perfect with matte black hardware.', 90],
     bronze: ['ბრინჯაოს ტონირებული', 'Bronze tinted', 'თბილი ელფერი, რომელიც ერწყმის ქვას და ხეს.', 'A warm tone that pairs with stone and wood.', 90],
   };
   const labPane = document.getElementById('labPane');
