@@ -14,7 +14,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
 <link rel="stylesheet" href="css/style.css">
 <script async id="lenis-js" src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script defer src="js/pricing.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/products.js"></script>
 </head>
 <body data-page="products">
 <div id="site-header"></div>
@@ -26,86 +32,43 @@
       <div class="crumb"><a href="index.html">Glass Studio</a> / <span class="l-ka">პროდუქცია</span><span class="l-en">Products</span></div>
       <div class="phero-grid">
         <h1 class="h-xxl silver" data-split><span class="l-ka">პროდუქცია</span><span class="l-en">Products</span></h1>
-        <p class="lead" data-reveal><span class="l-ka">ოთხი პროდუქტი, ერთი ხელწერა. თითოეული ზუსტად თქვენს სივრცეზეა მორგებული - აირჩიე და გამოთვალე ფასი ონლაინ.</span><span class="l-en">Four products, one signature. Each one is tailored to your space - choose one and get your price online.</span></p>
+        <p class="lead" data-reveal><span class="l-ka">ოთხი პროდუქტი, ერთი ხელწერა. თითოეული ზუსტად თქვენს სივრცეზეა მორგებული - აირჩიე პროდუქტი, შემდეგ ტიპი — საშხაპეს კი 3D-ში ააწყობ.</span><span class="l-en">Four products, one signature. Each one is tailored to your space - pick a product, then a type — and build your shower in 3D.</span></p>
       </div>
-      <nav class="pjump" data-reveal aria-label="Products">
-        <a href="#shower"><b>01</b><span class="l-ka">მინის საშხაპე</span><span class="l-en">Glass shower</span></a>
-        <a href="#partition"><b>02</b><span class="l-ka">ტიხარი</span><span class="l-en">Partition</span></a>
-        <a href="#mirror"><b>03</b><span class="l-ka">სარკე</span><span class="l-en">Mirror</span></a>
-        <a href="#railing"><b>04</b><span class="l-ka">მოაჯირები</span><span class="l-en">Railings</span></a>
-      </nav>
     </div>
   </section>
 
-  <div class="wrap">
-    <article class="coll" id="shower">
-      <div class="coll-media" data-reveal="clip"><img src="assets/img/r-shower.jpg" alt="Glass shower" data-py="80"><div class="cname"><span class="l-ka">საშხაპე</span><span class="l-en">Shower</span></div></div>
-      <div>
-        <span class="num">01 — <span class="l-ka">მინის საშხაპე</span><span class="l-en">Glass shower</span></span>
-        <h2 class="h-l" data-split><span class="l-ka">სუფთა ხაზები, სრული სინათლე</span><span class="l-en">Pure lines, full light</span></h2>
-        <p class="lead" data-reveal><span class="l-ka">უჩარჩო ან თხელპროფილიანი საშხაპეები 8–10 მმ წრთობილი მინით. ოთხი ფურნიტურის ფერი - ქრომი, შავი, ოქროსფერი, გრაფიტი.</span><span class="l-en">Frameless or slim-profile enclosures in 8–10 mm tempered glass. Four hardware finishes - chrome, black, brushed gold, gunmetal.</span></p>
-        <ul data-reveal>
-          <li><span class="l-ka">კონფიგურაცია</span><span class="l-en">Configuration</span><span><span class="l-ka">Walk-in · ანჯამიანი · მოსრიალე · კუთხის</span><span class="l-en">Walk-in · hinged · sliding · corner</span></span></li>
-          <li><span class="l-ka">მინა</span><span class="l-en">Glass</span><span><span class="l-ka">6 სახეობა</span><span class="l-en">6 types</span></span></li>
-        </ul>
-        <div class="cta-actions" style="justify-content:flex-start" data-reveal>
-          <a class="btn btn-solid" href="buy.html?p=shower"><span class="l-ka">ფასის გამოთვლა</span><span class="l-en">Calculate price</span></a>
-          <a class="link" href="catalogue.html"><span class="l-ka">მინის სახეობები</span><span class="l-en">Glass types</span></a>
-        </div>
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="pgrid" id="pgrid">
+        <button class="ptile" data-p="shower" aria-expanded="false" aria-controls="drawerA" style="--i:0">
+          <img src="assets/img/r-shower.jpg" alt="">
+          <span class="pt-num">01</span>
+          <span class="pt-name"><b class="l-ka">მინის საშხაპე</b><b class="l-en">Glass shower</b><small class="l-ka">8 ტიპი · 3D კონფიგურატორი</small><small class="l-en">8 types · 3D configurator</small></span>
+          <span class="pt-plus" aria-hidden="true"></span>
+        </button>
+        <button class="ptile" data-p="partition" aria-expanded="false" aria-controls="drawerA" style="--i:1">
+          <img src="assets/img/r-partition.jpg" alt="">
+          <span class="pt-num">02</span>
+          <span class="pt-name"><b class="l-ka">ტიხარი</b><b class="l-en">Partition</b><small class="l-ka">3 სისტემა</small><small class="l-en">3 systems</small></span>
+          <span class="pt-plus" aria-hidden="true"></span>
+        </button>
+        <div class="pdrawer" id="drawerA" data-row="0"><div class="pd-in"><div class="pd-body"></div></div></div>
+        <button class="ptile" data-p="mirror" aria-expanded="false" aria-controls="drawerB" style="--i:2">
+          <img src="assets/img/r-mirror.jpg" alt="">
+          <span class="pt-num">03</span>
+          <span class="pt-name"><b class="l-ka">სარკე</b><b class="l-en">Mirror</b><small class="l-ka">4 ფორმა</small><small class="l-en">4 shapes</small></span>
+          <span class="pt-plus" aria-hidden="true"></span>
+        </button>
+        <button class="ptile" data-p="railing" aria-expanded="false" aria-controls="drawerB" style="--i:3">
+          <img src="assets/img/r-railing.jpg" alt="">
+          <span class="pt-num">04</span>
+          <span class="pt-name"><b class="l-ka">მოაჯირები</b><b class="l-en">Railings</b><small class="l-ka">3 სამაგრი სისტემა</small><small class="l-en">3 mounting systems</small></span>
+          <span class="pt-plus" aria-hidden="true"></span>
+        </button>
+        <div class="pdrawer" id="drawerB" data-row="1"><div class="pd-in"><div class="pd-body"></div></div></div>
       </div>
-    </article>
-
-    <article class="coll" id="partition">
-      <div class="coll-media" data-reveal="clip"><img src="assets/img/r-partition.jpg" alt="Glass partition" data-py="80"><div class="cname"><span class="l-ka">ტიხარი</span><span class="l-en">Partition</span></div></div>
-      <div>
-        <span class="num">02 — <span class="l-ka">ტიხარი</span><span class="l-en">Partition</span></span>
-        <h2 class="h-l" data-split><span class="l-ka">ყოფს სივრცეს, არა სინათლეს</span><span class="l-en">Divides space, not light</span></h2>
-        <p class="lead" data-reveal><span class="l-ka">ოფისის, საცხოვრებლისა და სასტუმროს ტიხრები - უჩარჩო, თხელი პროფილით ან ლოფტის ბადით. ანჯამიანი, მოსრიალე ან ორფრთიანი კარით.</span><span class="l-en">Partitions for offices, homes and hotels - frameless, slim-profile or loft grid. With swing, sliding or double doors.</span></p>
-        <ul data-reveal>
-          <li><span class="l-ka">სისტემა</span><span class="l-en">System</span><span><span class="l-ka">უჩარჩო · თხელი · ლოფტი</span><span class="l-en">Frameless · slim · loft</span></span></li>
-          <li><span class="l-ka">აკუსტიკა</span><span class="l-en">Acoustics</span><span><span class="l-ka">38 dB-მდე</span><span class="l-en">up to 38 dB</span></span></li>
-        </ul>
-        <div class="cta-actions" style="justify-content:flex-start" data-reveal>
-          <a class="btn btn-solid" href="buy.html?p=partition"><span class="l-ka">ფასის გამოთვლა</span><span class="l-en">Calculate price</span></a>
-          <a class="link" href="catalogue.html"><span class="l-ka">მინის სახეობები</span><span class="l-en">Glass types</span></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="coll" id="mirror">
-      <div class="coll-media" data-reveal="clip"><img src="assets/img/r-mirror.jpg" alt="LED mirror" data-py="80"><div class="cname"><span class="l-ka">სარკე</span><span class="l-en">Mirror</span></div></div>
-      <div>
-        <span class="num">03 — <span class="l-ka">სარკე</span><span class="l-en">Mirror</span></span>
-        <h2 class="h-l" data-split><span class="l-ka">სინათლე, რომელიც სარკიდან იწყება</span><span class="l-en">Light that begins at the mirror</span></h2>
-        <p class="lead" data-reveal><span class="l-ka">ნებისმიერი ფორმა და ზომა, უკანა LED განათება, ანტი-ორთქლის სისტემა და თხელი მეტალის ჩარჩო.</span><span class="l-en">Any shape and size, LED backlighting, anti-fog heating and a slim metal frame.</span></p>
-        <ul data-reveal>
-          <li><span class="l-ka">ფორმა</span><span class="l-en">Shape</span><span><span class="l-ka">მართკუთხა · მომრგვალებული · ოვალი · თაღი</span><span class="l-en">Rectangle · rounded · oval · arch</span></span></li>
-          <li><span class="l-ka">ტონი</span><span class="l-en">Tone</span><span><span class="l-ka">ვერცხლი · გრაფიტი · ბრინჯაო · ანტიკური</span><span class="l-en">Silver · graphite · bronze · antique</span></span></li>
-        </ul>
-        <div class="cta-actions" style="justify-content:flex-start" data-reveal>
-          <a class="btn btn-solid" href="buy.html?p=mirror"><span class="l-ka">ფასის გამოთვლა</span><span class="l-en">Calculate price</span></a>
-          <a class="link" href="catalogue.html#mirror"><span class="l-ka">სარკის სახეობები</span><span class="l-en">Mirror types</span></a>
-        </div>
-      </div>
-    </article>
-
-    <article class="coll" id="railing">
-      <div class="coll-media" data-reveal="clip"><img src="assets/img/r-railing.jpg" alt="Glass railing" data-py="80"><div class="cname"><span class="l-ka">მოაჯირი</span><span class="l-en">Railing</span></div></div>
-      <div>
-        <span class="num">04 — <span class="l-ka">მოაჯირები</span><span class="l-en">Railings</span></span>
-        <h2 class="h-l" data-split><span class="l-ka">უსაფრთხოება, რომელიც თითქმის უხილავია</span><span class="l-en">Safety you can barely see</span></h2>
-        <p class="lead" data-reveal><span class="l-ka">ლამინირებული მინის მოაჯირები კიბეებისთვის, აივნებისა და ტერასებისთვის - წერტილოვანი სამაგრით, არხში ან სპიგოტებზე.</span><span class="l-en">Laminated glass railings for stairs, balconies and terraces - on point fixings, in a base channel or on spigots.</span></p>
-        <ul data-reveal>
-          <li><span class="l-ka">მინა</span><span class="l-en">Glass</span><span>8.8.2 – 12.12.2</span></li>
-          <li><span class="l-ka">სახელური</span><span class="l-en">Handrail</span><span><span class="l-ka">ზედა პროფილი · მრგვალი</span><span class="l-en">Top cap · round</span></span></li>
-        </ul>
-        <div class="cta-actions" style="justify-content:flex-start" data-reveal>
-          <a class="btn btn-solid" href="buy.html?p=railing"><span class="l-ka">ფასის გამოთვლა</span><span class="l-en">Calculate price</span></a>
-          <a class="link" href="catalogue.html#safety"><span class="l-ka">ლამინირებული მინა</span><span class="l-en">Laminated glass</span></a>
-        </div>
-      </div>
-    </article>
-  </div>
+    </div>
+  </section>
 
   <div class="marquee" aria-hidden="true">
     <div class="track" data-dir="r">

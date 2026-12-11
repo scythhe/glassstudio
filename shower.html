@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ka" data-lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>შექმენი შენი საშხაპე · 3D — Glass Studio</title>
+<meta name="description" content="ააწყვე შენი მინის საშხაპე 3D-ში: მინის ტიპი, ფერი, სისქე, ფურნიტურა და ზომა — ფასი მყისიერად. Build your glass shower in 3D.">
+<meta name="theme-color" content="#09090a">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/buy.css">
+<link rel="stylesheet" href="css/shower.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/shower-builder.js"></script>
+</head>
+<body data-page="products" class="sb-page">
+<div id="site-header"></div>
+<script src="js/main.js"></script>
+
+<main class="sb">
+  <section class="sb-stage" id="sbStage" aria-label="3D preview">
+    <canvas id="sbCanvas"></canvas>
+    <div class="sb-loading" id="sbLoading"><i></i><span class="l-ka">3D სივრცე იტვირთება…</span><span class="l-en">Loading 3D room…</span></div>
+    <div class="sb-top">
+      <a class="sb-back" href="products.html#shower" aria-label="Back to shower types">←</a>
+      <div><span class="eyebrow"><span class="l-ka">მინის საშხაპე</span><span class="l-en">Glass shower</span></span><strong id="sbType"></strong></div>
+      <span class="live"><i></i><span class="l-ka">ცოცხალი 3D</span><span class="l-en">Live 3D</span></span>
+    </div>
+    <span class="sb-dim" id="dimW"></span>
+    <span class="sb-dim" id="dimH"></span>
+    <div class="sb-chips" id="sbChips"></div>
+    <p class="sb-hint"><span class="l-ka">გადაათრიე — მოატრიალე · ბორბალი — მიახლოება</span><span class="l-en">Drag to rotate · scroll to zoom</span></p>
+  </section>
+
+  <section class="sb-panel" aria-live="polite">
+    <div class="sb-progress"><span id="sbStep"></span><i><b id="sbBar"></b></i></div>
+    <div class="sb-q" id="sbQ"></div>
+    <div class="sb-nav">
+      <button class="link" id="sbPrev" type="button">← <span class="l-ka">უკან</span><span class="l-en">Back</span></button>
+      <button class="btn btn-solid" id="sbNext" type="button" hidden></button>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+</body>
+</html>
