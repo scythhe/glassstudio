@@ -700,3 +700,6 @@ html[data-lang="en"] .pd-head h3 { text-transform: uppercase; }
 .ptile { view-transition-name: var(--vtn); }
 .pdrawer { view-transition-name: var(--vtd); }
 ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
+.tt-grid.tt-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tt-grid.tt-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { .tt-grid.tt-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

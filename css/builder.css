@@ -92,3 +92,6 @@
 .sb-c strong { overflow-wrap: break-word; hyphens: auto; }
 /* soft cinematic vignette over the 3D view */
 .sb-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 58%, rgba(0,0,0,.42) 100%); }
+/* price disclaimer */
+.sb-note { margin: 12px 0 0; padding: 12px 16px; border-left: 2px solid var(--amber); background: rgba(232,179,123,.07); font-size: 13.5px; line-height: 1.65; color: var(--fg); }
+.sb-note a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
