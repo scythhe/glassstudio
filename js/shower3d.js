@@ -4,13 +4,18 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const TYPES = ['hinged', 'walkin', 'sliding', 'pivot', 'ushape', 'niche', 'pentagon', 'bathscreen'];
 
 /* glass looks: tint + absorption + roughness (satin) + flutes */
 export const GLASS_LOOKS = {
   clear:  { color: '#ffffff', att: '#cfe9e2', dist: 0.45,  rough: 0.0,  trans: 1,    flute: 0 },
-  black:  { color: '#5c5f63', att: '#1c1d1f', dist: 0.02,  rough: 0.02, trans: 1,    flute: 0 },
+  black:  { color: '#7b7e82', att: '#1c1d1f', dist: 0.045, rough: 0.02, trans: 1,    flute: 0 },
   brown:  { color: '#c09d7c', att: '#5a3a22', dist: 0.03,  rough: 0.02, trans: 1,    flute: 0 },
   satin:  { color: '#f4f7f7', att: '#e6eded', dist: 0.6,   rough: 0.34, trans: 1,    flute: 0 },
   green:  { color: '#b5dcc7', att: '#2c6a4c', dist: 0.035, rough: 0.02, trans: 1,    flute: 0 },
@@ -47,36 +52,110 @@ const lerp = (a, b, k) => a + (b - a) * k;
 /* ---------------- procedural textures ---------------- */
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-function stoneCanvas({ px = 1024, tilesX, tilesY, base, crackle, grout, seed }) {
+/* seamless value noise on a wrapped lattice (returns 0..1) */
+function noise2(cells, r) {
+  const v = new Float32Array(cells * cells).map(() => r());
+  const at = (i, j) => v[((j % cells + cells) % cells) * cells + ((i % cells + cells) % cells)];
+  const s = t => t * t * (3 - 2 * t);
+  return (u, w) => {                       // u, w in 0..1 across the tile
+    const x = u * cells, y = w * cells, i = Math.floor(x), j = Math.floor(y), fx = s(x - i), fy = s(y - j);
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+}
+/* crackle-veined stone: warped Voronoi cell borders become the white "web"
+   veins seen on the brand photos' tiles. Fully tileable. */
+function stoneCanvas({ px = 1024, tilesX, tilesY, base, vein, grout, seed, cells = 7, fine = 2.6, strength = .55, warp = .9 }) {
   const r = rng(seed);
+  const C1 = cells, C2 = Math.round(cells * fine);
+  const pts = (C) => { const a = new Float32Array(C * C * 2); for (let k = 0; k < C * C; k++) { a[k * 2] = r(); a[k * 2 + 1] = r(); } return a; };
+  const P1 = pts(C1), P2 = pts(C2);
+  const nA = noise2(4, r), nB = noise2(9, r), nC = noise2(26, r), wX = noise2(5, r), wY = noise2(5, r), vis = noise2(6, r);
+  const edge = (P, C, u, w) => {
+    const x = u * C, y = w * C, ci = Math.floor(x), cj = Math.floor(y);
+    let f1 = 9, f2 = 9;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const ii = ci + i, jj = cj + j, k = ((jj % C + C) % C) * C + ((ii % C + C) % C);
+      const dx = ii + P[k * 2] - x, dy = jj + P[k * 2 + 1] - y, d = dx * dx + dy * dy;
+      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+    }
+    return Math.sqrt(f2) - Math.sqrt(f1);
+  };
   const c = document.createElement('canvas'); c.width = c.height = px;
-  const g = c.getContext('2d');
-  g.fillStyle = base; g.fillRect(0, 0, px, px);
-  // mottled stone body
-  const img = g.getImageData(0, 0, px, px), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  const g = c.getContext('2d'), img = g.createImageData(px, px), d = img.data;
+  for (let y = 0; y < px; y++) {
+    const w0 = y / px;
+    for (let x = 0; x < px; x++) {
+      const u0 = x / px;
+      const u = u0 + (wX(u0, w0) - .5) * warp / C1, w = w0 + (wY(u0, w0) - .5) * warp / C1;
+      const e1 = edge(P1, C1, u, w), e2 = edge(P2, C2, u, w);
+      const l1 = Math.max(0, 1 - e1 / .028), l2 = Math.max(0, 1 - e2 / .04);
+      const vv = vis(u0, w0), vk = Math.min(1, Math.max(0, (vv - .32) / .4));
+      const veinK = (l1 * l1 * (.25 + vk * .9) + l2 * l2 * .45 * vk) * strength;
+      const m = (nA(u0, w0) - .5) * 22 + (nB(u0, w0) - .5) * 12 + (nC(u0, w0) - .5) * 7 + (r() - .5) * 5;
+      const i = (y * px + x) * 4, k = Math.min(1, veinK);
+      d[i] = base[0] + m + (vein[0] - base[0]) * k;
+      d[i + 1] = base[1] + m + (vein[1] - base[1]) * k;
+      d[i + 2] = base[2] + m * .95 + (vein[2] - base[2]) * k;
+      d[i + 3] = 255;
+    }
+  }
   g.putImageData(img, 0, 0);
-  for (let i = 0; i < 260; i++) {
-    const l = r() < .5 ? 255 : 0;
-    g.fillStyle = `rgba(${l},${l},${l},${r() * .018})`;
-    g.beginPath(); g.ellipse(r() * px, r() * px, 30 + r() * 120, 20 + r() * 80, r() * 3, 0, 7); g.fill();
-  }
-  // crackle veins (like the tiles in the brand photos)
-  g.lineCap = 'round';
-  for (let i = 0; i < 46; i++) {
-    let x = r() * px, y = r() * px, a = r() * 6.28;
-    g.strokeStyle = crackle; g.globalAlpha = .07 + r() * .16; g.lineWidth = .5 + r() * 1.1;
-    g.beginPath(); g.moveTo(x, y);
-    const n = 6 + r() * 16;
-    for (let k = 0; k < n; k++) { a += (r() - .5) * 1.6; x += Math.cos(a) * (8 + r() * 26); y += Math.sin(a) * (8 + r() * 26); g.lineTo(x, y); }
-    g.stroke();
-  }
-  g.globalAlpha = 1;
-  // grout
-  g.strokeStyle = grout; g.lineWidth = px * .0045;
-  for (let i = 0; i <= tilesX; i++) { const x = i * px / tilesX; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, px); g.stroke(); }
-  for (let j = 0; j <= tilesY; j++) { const y = j * px / tilesY; g.beginPath(); g.moveTo(0, y); g.lineTo(px, y); g.stroke(); }
+  // grout joints with a hairline highlight on the tile edge
+  const gw = px * .0042;
+  for (let i = 0; i <= tilesX; i++) { const x = i * px / tilesX; g.fillStyle = grout; g.fillRect(x - gw / 2, 0, gw, px); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + gw / 2, 0, 1, px); }
+  for (let j = 0; j <= tilesY; j++) { const y = j * px / tilesY; g.fillStyle = grout; g.fillRect(0, y - gw / 2, px, gw); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, y + gw / 2, px, 1); }
   return c;
+}
+/* soft shadow gradients used for fake ambient occlusion and contact shadows */
+function gradTex(kind) {
+  const c = document.createElement('canvas'); c.width = 8; c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 128);
+  if (kind === 'edge') { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 8, 128);
+  return new THREE.CanvasTexture(c);   // opaque edge at v=1 (local +y)
+}
+/* sansevieria in a black ceramic pot — the plant from the brand photos */
+function leafCanvas(seed) {
+  const r = rng(seed), c = document.createElement('canvas'); c.width = 64; c.height = 512;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 64, 0);
+  gr.addColorStop(0, '#9c9a4a'); gr.addColorStop(.12, '#2e4a28'); gr.addColorStop(.5, '#34552e'); gr.addColorStop(.88, '#2e4a28'); gr.addColorStop(1, '#9c9a4a');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 512);
+  for (let y = 0; y < 512; y += 9 + r() * 14) {
+    g.strokeStyle = `rgba(140,170,110,${.18 + r() * .2})`; g.lineWidth = 2 + r() * 3;
+    g.beginPath(); g.moveTo(6, y); for (let x = 6; x <= 58; x += 8) g.lineTo(x, y + Math.sin(x * .2 + r() * 3) * 4); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function makePlant() {
+  const grp = new THREE.Group(), r = rng(11);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.115, 0.4, 48), new THREE.MeshPhysicalMaterial({ color: '#141414', roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.3 }));
+  pot.position.y = 0.2; pot.castShadow = true; pot.receiveShadow = true; grp.add(pot);
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(0.138, 32), new THREE.MeshStandardMaterial({ color: '#211a14', roughness: 1 }));
+  soil.rotation.x = -Math.PI / 2; soil.position.y = 0.385; grp.add(soil);
+  const mat = new THREE.MeshStandardMaterial({ map: leafCanvas(5), side: THREE.DoubleSide, roughness: 0.5 });
+  for (let i = 0; i < 18; i++) {
+    const h = 0.4 + r() * 0.5, w = 0.07 + r() * 0.04;
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, 0); s.quadraticCurveTo(-w * 0.62, h * 0.6, 0, h); s.quadraticCurveTo(w * 0.62, h * 0.6, w / 2, 0); s.lineTo(-w / 2, 0);
+    const geo = new THREE.ShapeGeometry(s, 10), p = geo.attributes.position, uv = geo.attributes.uv;
+    const bend = (r() - .5) * 0.18;
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), y = p.getY(k);
+      uv.setXY(k, x / w + .5, y / h);
+      p.setZ(k, bend * (y / h) ** 2 - Math.abs(x) * 0.35);
+    }
+    geo.computeVertexNormals();
+    const leaf = new THREE.Mesh(geo, mat);
+    const a = r() * Math.PI * 2, rad = r() * 0.07;
+    leaf.position.set(Math.cos(a) * rad, 0.38, Math.sin(a) * rad);
+    leaf.rotation.set((r() - .5) * 0.35, r() * Math.PI * 2, (r() - .5) * 0.25);
+    leaf.castShadow = true; grp.add(leaf);
+  }
+  return grp;
 }
 function groutCanvas({ px = 512, tilesX, tilesY, tile, line }) {
   const c = document.createElement('canvas'); c.width = c.height = px;
@@ -252,17 +331,18 @@ export class ShowerStudio {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: thumb, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(devicePixelRatio || 1, thumb ? 1.5 : (matchMedia('(max-width: 760px)').matches ? 1.5 : 2)));
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.18;
+    r.toneMapping = THREE.NeutralToneMapping;
+    r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
 
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color('#0c0b0a');
+    s.background = new THREE.Color('#121110');
     const pm = new THREE.PMREMGenerator(r);
     s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    s.environmentIntensity = 0.38;
+    s.environmentIntensity = 0.5;
+    RectAreaLightUniformsLib.init();
 
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 40);
     if (!thumb) {
@@ -273,6 +353,15 @@ export class ShowerStudio {
       c.minPolarAngle = 0.75; c.maxPolarAngle = 1.62;
       c.minAzimuthAngle = -0.35; c.maxAzimuthAngle = 1.35;
       c.rotateSpeed = 0.6;
+    }
+
+    // glow on LEDs/lamps + multisampled HDR pipeline (desktop only)
+    if (!thumb && !matchMedia('(max-width: 760px)').matches) {
+      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+      this.composer = new EffectComposer(r, rt);
+      this.composer.addPass(new RenderPass(s, this.camera));
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.45, 2.2));
+      this.composer.addPass(new OutputPass());
     }
 
     this._materials();
@@ -289,28 +378,33 @@ export class ShowerStudio {
 
   _materials() {
     const a = this.aniso;
-    const wallC = stoneCanvas({ tilesX: 2, tilesY: 1, base: '#4b4744', crackle: '#a39c93', grout: '#2c2a28', seed: 7 });
-    const floorC = stoneCanvas({ tilesX: 2, tilesY: 2, base: '#353331', crackle: '#8d8780', grout: '#1d1c1b', seed: 21 });
-    const wallR = groutCanvas({ tilesX: 2, tilesY: 1, tile: '#5a5a5a', line: '#ffffff' });
-    const floorR = groutCanvas({ tilesX: 2, tilesY: 2, tile: '#666666', line: '#ffffff' });
-    const wallB = groutCanvas({ tilesX: 2, tilesY: 1, tile: '#ffffff', line: '#000000' });
-    const floorB = groutCanvas({ tilesX: 2, tilesY: 2, tile: '#ffffff', line: '#000000' });
-    this.wallMat = new THREE.MeshStandardMaterial({ map: tex(wallC, [1.2, 1.2], 1, a), roughnessMap: tex(wallR, [1.2, 1.2], 0, a), bumpMap: tex(wallB, [1.2, 1.2], 0, a), bumpScale: 1.2, roughness: 1, envMapIntensity: 0.7 });
-    this.floorMat = new THREE.MeshStandardMaterial({ map: tex(floorC, [1.2, 1.2], 1, a), roughnessMap: tex(floorR, [1.2, 1.2], 0, a), bumpMap: tex(floorB, [1.2, 1.2], 0, a), bumpScale: 1.2, roughness: 1, envMapIntensity: 0.8 });
-    this.ceilMat = new THREE.MeshStandardMaterial({ color: '#1a1918', roughness: 0.9 });
+    // 2.4 m texture regions: walls 60×120 tiles, floor 60×60 tiles
+    const wallC = stoneCanvas({ px: this.thumb ? 1024 : 1280, tilesX: 4, tilesY: 2, base: [84, 80, 76], vein: [205, 199, 190], grout: "#3a3734", seed: 7, cells: 13, fine: 2.2, strength: .5, warp: 1.4 });
+    const floorC = stoneCanvas({ px: 1024, tilesX: 4, tilesY: 4, base: [60, 58, 56], vein: [160, 154, 146], grout: "#232120", seed: 21, cells: 15, fine: 2.2, strength: .42, warp: 1.4 });
+    const wallR = groutCanvas({ tilesX: 4, tilesY: 2, tile: '#7d7d7d', line: '#ffffff' });
+    const floorR = groutCanvas({ tilesX: 4, tilesY: 4, tile: '#4f4f4f', line: '#ffffff' });
+    const wallB = groutCanvas({ tilesX: 4, tilesY: 2, tile: '#ffffff', line: '#000000' });
+    const floorB = groutCanvas({ tilesX: 4, tilesY: 4, tile: '#ffffff', line: '#000000' });
+    const R = [2.4, 2.4];
+    this.wallMat = new THREE.MeshStandardMaterial({ map: tex(wallC, R, 1, a), roughnessMap: tex(wallR, R, 0, a), bumpMap: tex(wallB, R, 0, a), bumpScale: 1.6, roughness: 1, envMapIntensity: 0.6 });
+    this.floorMat = new THREE.MeshStandardMaterial({ map: tex(floorC, R, 1, a), roughnessMap: tex(floorR, R, 0, a), bumpMap: tex(floorB, R, 0, a), bumpScale: 1.6, roughness: 1, envMapIntensity: 0.9 });
+    this.ceilMat = new THREE.MeshStandardMaterial({ color: '#2a2826', roughness: 0.92 });
+    this.aoMat = new THREE.MeshBasicMaterial({ color: '#000', alphaMap: gradTex('edge'), transparent: true, opacity: 0.55, depthWrite: false });
+    this.contactMat = new THREE.MeshBasicMaterial({ color: '#000', alphaMap: gradTex('line'), transparent: true, opacity: 0.5, depthWrite: false });
     this.blackMat = new THREE.MeshStandardMaterial({ color: '#141415', metalness: 0.4, roughness: 0.5 });
     this.aluMat = new THREE.MeshStandardMaterial({ color: '#9a9da1', metalness: 1, roughness: 0.35 });
     this.steelMat = new THREE.MeshStandardMaterial({ color: '#bfc2c6', metalness: 1, roughness: 0.25 });
     this.bottleMat = new THREE.MeshPhysicalMaterial({ color: '#2a1609', roughness: 0.12, metalness: 0, clearcoat: 1 });
-    this.tubMat = new THREE.MeshPhysicalMaterial({ color: '#f4f2ee', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 });
-    this.ledMat = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ffcf96', emissiveIntensity: 6 });
-    this.lampMat = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff1dc', emissiveIntensity: 4 });
+    this.tubMat = new THREE.MeshPhysicalMaterial({ color: '#d9d6d0', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 });
+    this.ledMat = new THREE.MeshStandardMaterial({ color: "#000", emissive: "#ffcf96", emissiveIntensity: 9 });
+    this.lampMat = new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff1dc", emissiveIntensity: 7 });
 
     this.fluteTex = fluteNormal();
     this.glassMat = new THREE.MeshPhysicalMaterial({
       transmission: 1, roughness: 0, metalness: 0, ior: 1.52, thickness: 0.008,
       color: new THREE.Color('#ffffff'), attenuationColor: new THREE.Color('#cfe9e2'), attenuationDistance: 0.45,
-      specularIntensity: 1, envMapIntensity: 1.3, normalMap: this.fluteTex, normalScale: new THREE.Vector2(0, 0),
+      specularIntensity: 1, envMapIntensity: 1.6, normalMap: this.fluteTex, normalScale: new THREE.Vector2(0, 0),
+      clearcoat: 0.3, clearcoatRoughness: 0.02,
     });
     this.metalMat = new THREE.MeshStandardMaterial({ color: '#f3f4f6', metalness: 1, roughness: 0.06, transparent: true, opacity: 0, envMapIntensity: 1.4 });
     this.edgeMat = new THREE.LineBasicMaterial({ color: "#d6f1ec", transparent: true, opacity: this.thumb ? 0.75 : 0.32 });
@@ -320,17 +414,21 @@ export class ShowerStudio {
 
   _lights() {
     const s = this.scene;
-    s.add(new THREE.HemisphereLight('#ffe9d2', '#1c1917', 0.35));
-    const key = this.key = new THREE.SpotLight('#ffd9ad', 38, 6, 0.78, 0.75, 2);
+    s.add(new THREE.HemisphereLight('#fff3e6', '#2b2723', 0.55));
+    const key = this.key = new THREE.SpotLight('#ffe6c9', 46, 6, 0.8, 0.8, 2);
     key.castShadow = true;
     key.shadow.mapSize.set(this.thumb ? 1024 : 2048, this.thumb ? 1024 : 2048);
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
     s.add(key, key.target);
-    const fill = this.fill = new THREE.SpotLight('#ffe3c4', 22, 7, 0.9, 0.9, 2);
+    const fill = this.fill = new THREE.SpotLight('#ffeedd', 30, 7, 0.95, 0.9, 2);
     fill.position.set(RW * 0.72, RH - 0.02, 2.4); fill.target.position.set(RW * 0.55, 0, 1.6);
     s.add(fill, fill.target);
-    this.nicheLight = new THREE.PointLight('#ffc98c', 0.5, 0.9, 2);
+    this.nicheLight = new THREE.PointLight('#ffc98c', 0.6, 0.9, 2);
     s.add(this.nicheLight);
+    // LED cove in the ceiling washes the back wall with soft light
+    const wash = this.wash = new THREE.RectAreaLight('#ffe4c2', 9, RW, 0.08);
+    wash.position.set(RW / 2, RH - 0.02, 0.1); wash.lookAt(RW / 2, 0, 0.0);
+    s.add(wash);
   }
 
   _room(L) {
@@ -368,6 +466,30 @@ export class ShowerStudio {
     const riser = add(new THREE.CylinderGeometry(0.011, 0.011, 1.02, 16), this.blackMat); riser.position.set(fx + 0.22, 1.42, 0.035);
     const mix = add(new THREE.CylinderGeometry(0.034, 0.034, 0.07, 24), this.blackMat); mix.rotation.x = Math.PI / 2; mix.position.set(fx + 0.22, 1.0, 0.035);
     const hand = add(new THREE.CylinderGeometry(0.016, 0.012, 0.22, 16), this.blackMat); hand.position.set(fx + 0.22, 1.58, 0.07); hand.rotation.x = 0.25;
+    // ceiling LED cove along the back wall
+    add(boxAt(0, RW, RH - 0.012, RH, 0.03, 0.07), this.ledMat, false);
+    // soft shadows where surfaces meet (fake ambient occlusion)
+    const ao = (len, dep, pos, rot, op) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, dep), op ? this.aoMat.clone() : this.aoMat);
+      if (op) m.material.opacity = op;
+      m.position.set(...pos); m.rotation.set(...rot); m.renderOrder = 1; g.add(m);
+    };
+    const P = Math.PI / 2;
+    ao(RW, 0.5, [RW / 2, 0.002, 0.25], [-P, 0, 0]);
+    ao(RD, 0.45, [0.225, 0.002, RD / 2], [-P, 0, P]);
+    ao(RD, 0.45, [RW - 0.225, 0.002, RD / 2], [-P, 0, -P]);
+    ao(RW, 0.3, [RW / 2, 0.15, 0.002], [0, 0, Math.PI], 0.45);
+    ao(RD, 0.3, [0.002, 0.15, RD / 2], [0, P, Math.PI], 0.45);
+    ao(RD, 0.3, [RW - 0.002, 0.15, RD / 2], [0, -P, Math.PI], 0.45);
+    ao(RH, 0.16, [0.08, RH / 2, 0.002], [0, 0, P], 0.4);
+    ao(RH, 0.16, [RW - 0.08, RH / 2, 0.002], [0, 0, -P], 0.4);
+    ao(RH, 0.16, [0.002, RH / 2, 0.08], [0, P, -P], 0.4);
+    ao(RH, 0.16, [RW - 0.002, RH / 2, 0.08], [0, -P, P], 0.4);
+    // plant outside the shower, like the brand photos
+    const plant = makePlant();
+    plant.position.set(Math.min(RW - 0.3, Math.max(0.3, L.focus.x + L.focus.w / 2 + 0.9)), 0, 0.28);
+    plant.traverse(o => { o.receiveShadow = true; });
+    g.add(plant);
     // drain + downlights
     if (L.extra.every(e => e.k !== 'tub')) add(boxAt(L.focus.x - Math.min(0.35, L.focus.w / 2 - 0.08), L.focus.x + Math.min(0.35, L.focus.w / 2 - 0.08), 0, 0.002, 0.06, 0.12), this.steelMat, false);
     [[L.focus.x, L.focus.z + 0.1], [RW * 0.72, 2.4]].forEach(([x, z]) => {
@@ -410,6 +532,11 @@ export class ShowerStudio {
         const m = new THREE.Mesh(glassBox(p.w, h, d.t), this.glassMat);
         m.position.set(p.cx, p.yb + h / 2, p.cz); m.rotation.y = p.ry;
         g.add(m);
+        if (p.yb < 0.05) {                       // contact shadow where glass meets floor
+          const cs = new THREE.Mesh(new THREE.PlaneGeometry(p.w + 0.06, 0.16), this.contactMat);
+          cs.rotation.order = 'YXZ'; cs.rotation.set(-Math.PI / 2, p.ry, 0);
+          cs.position.set(p.cx, 0.003, p.cz); cs.renderOrder = 1; g.add(cs);
+        }
         const eg = new THREE.EdgesGeometry(m.geometry);
         const e = new THREE.LineSegments(eg, this.edgeMat);
         e.position.copy(m.position); e.rotation.y = p.ry; g.add(e);
@@ -444,7 +571,7 @@ export class ShowerStudio {
     const mp = L.glass[L.main], ty = Math.min(1.25, mp.yb + this.disp.h * 0.52);
     const tgt = new THREE.Vector3(f.x, ty, f.z * 0.9);
     const dist = this.thumb ? 1.75 + size * 0.95 : 2.35 + size * 1.05;
-    const az = 0.55, pol = 1.24;
+    const az = { bathscreen: 1.0, walkin: 0.66 }[this.disp.type] ?? 0.55, pol = 1.24;
     const pos = new THREE.Vector3(tgt.x + dist * Math.sin(pol) * Math.sin(az), tgt.y + dist * Math.cos(pol), tgt.z + dist * Math.sin(pol) * Math.cos(az));
     pos.x = Math.min(RW - 0.15, pos.x); pos.z = Math.min(RD - 0.2, pos.z);
     if (instant || !this.controls) { this.camera.position.copy(pos); if (this.controls) this.controls.target.copy(tgt); this.camera.lookAt(tgt); this._camGoal = null; }
@@ -491,6 +618,7 @@ export class ShowerStudio {
     this.camera.aspect = w / h;
     this.camera.fov = w / h < 1.25 ? 50 : 40;
     this.camera.updateProjectionMatrix();
+    if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); }
   }
 
   tick() {
@@ -509,7 +637,7 @@ export class ShowerStudio {
       const p = this.camera.position;       // keep the camera inside the room
       p.x = Math.min(RW - 0.12, Math.max(0.12, p.x)); p.z = Math.min(RD - 0.12, Math.max(0.3, p.z)); p.y = Math.min(RH - 0.12, Math.max(0.35, p.y));
     }
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
     if (this.onFrame) this.onFrame();
   }
 

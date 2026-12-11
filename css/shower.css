@@ -90,3 +90,5 @@
 .sb-nav [hidden] { display: none; }
 .sb-c { min-width: 0; }
 .sb-c strong { overflow-wrap: break-word; hyphens: auto; }
+/* soft cinematic vignette over the 3D view */
+.sb-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 58%, rgba(0,0,0,.42) 100%); }

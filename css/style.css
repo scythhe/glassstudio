@@ -627,7 +627,7 @@ html[data-lang="ka"] .nav a { font-size: 13.5px; }
 .hero-wordwrap { overflow: visible; }
 
 /* ---------- products: 2×2 squares with drop-down types ---------- */
-.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 18px); max-width: max(560px, min(100%, calc(100vh - 150px), 1100px)); margin: 0 auto; }
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 18px); max-width: max(520px, min(100%, calc(100vh - 290px), 1000px)); margin: 0 auto; transition: max-width .7s var(--ease-io); }
 .ptile {
   position: relative; aspect-ratio: 1 / 1; overflow: hidden; text-align: left; color: #fff; isolation: isolate;
   border: 1px solid transparent; transition: border-color .5s var(--ease);
@@ -680,3 +680,23 @@ html[data-lang="en"] .pd-head h3 { text-transform: uppercase; }
 .tt-name b { font-family: var(--label); font-size: 10.5px; letter-spacing: .18em; color: var(--cyan); font-weight: 500; }
 @media (max-width: 860px) { .tt-grid.tt-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pt-plus { width: 36px; height: 36px; } .pt-name { right: 54px; } }
 @media (max-width: 520px) { .pt-name small { display: none; } .pt-name b { font-size: 19px; } }
+
+/* compact page header (products): the grid shows above the fold */
+.phero-sm { padding: clamp(22px, 2.6vw, 40px) 0 clamp(18px, 2.2vw, 30px); }
+.phero-sm .crumb { margin-bottom: 12px; }
+.phero-sm .phero-grid { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 20px 48px; }
+.phero-sm .h-xxl, html[data-lang="ka"] .phero-sm .h-xxl { font-size: clamp(34px, 4.6vw, 72px); }
+.phero-sm .lead { font-size: 14.5px; max-width: 52ch; }
+@media (max-width: 760px) { .phero-sm .phero-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+/* focus mode: the opened product takes the row, the others step away */
+.pgrid.focus { max-width: 1100px; }
+.pgrid.focus .ptile:not(.sel) { display: none; }
+.pgrid.focus .ptile.sel { grid-column: 1 / -1; aspect-ratio: 21 / 7; }
+.pgrid.focus .ptile.sel img { object-position: 50% 45%; }
+.pgrid.focus .ptile.sel .pt-name b { font-size: clamp(26px, 3.4vw, 54px); }
+.pgrid.focus .pdrawer { margin-top: 0; }
+@media (max-width: 760px) { .pgrid.focus .ptile.sel { aspect-ratio: 16 / 9; } }
+.ptile { view-transition-name: var(--vtn); }
+.pdrawer { view-transition-name: var(--vtd); }
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }

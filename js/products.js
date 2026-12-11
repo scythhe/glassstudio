@@ -44,7 +44,7 @@ let open = null;
 
 function drawerFor(tile) { return document.getElementById(tile.getAttribute('aria-controls')); }
 
-function fill(drawer, p, idx) {
+function fill(drawer, p) {
   const [tka, ten, dka, den] = TITLES[p];
   let items;
   if (p === 'shower') {
@@ -56,7 +56,7 @@ function fill(drawer, p, idx) {
       <span class="tt-ph">${ICONS[k]}</span>
       <span class="tt-name"><b>${String(i + 1).padStart(2, '0')}</b>${T(ka, en)}</span></a>`).join('');
   }
-  drawer.style.setProperty('--ax', idx % 2 === 0 ? '25%' : '75%');
+  drawer.style.setProperty('--ax', '50%');
   drawer.querySelector('.pd-body').innerHTML = `
     <div class="pd-head"><div><h3>${T(tka, ten)}</h3><p>${T(dka, den)}</p></div>
       <button class="pd-close" type="button" aria-label="Close">×</button></div>
@@ -65,24 +65,48 @@ function fill(drawer, p, idx) {
   if (p === 'shower') loadThumbs(drawer);
 }
 
+/* opening a product: the others step away, the chosen one becomes a banner
+   with its types dropped down underneath (animated with View Transitions) */
+tiles.forEach((t, i) => t.style.setProperty('--vtn', 'ptile-' + i));
+grid.querySelectorAll('.pdrawer').forEach((d, i) => d.style.setProperty('--vtd', 'pdrawer-' + i));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function toggle(tile, scroll = true) {
   const same = tile && open === tile;
-  tiles.forEach(t => t.setAttribute('aria-expanded', 'false'));
-  grid.querySelectorAll('.pdrawer').forEach(d => d.classList.remove('open'));
-  if (!tile || same) { open = null; history.replaceState(null, '', location.pathname); return; }
-  open = tile;
-  const p = tile.dataset.p, idx = tiles.indexOf(tile), drawer = drawerFor(tile);
-  fill(drawer, p, idx);
-  tile.setAttribute('aria-expanded', 'true');
-  requestAnimationFrame(() => drawer.classList.add('open'));
-  history.replaceState(null, '', '#' + p);
-  if (scroll) setTimeout(() => { const y = tile.getBoundingClientRect().top + scrollY - 96; GS.scrollTo ? GS.scrollTo(y, { offset: 0 }) : scrollTo({ top: y, behavior: 'smooth' }); }, 120);
+  const close = !tile || same;
+  const apply = () => {
+    tiles.forEach(t => { t.setAttribute('aria-expanded', 'false'); t.classList.remove('sel'); });
+    grid.querySelectorAll('.pdrawer').forEach(d => d.classList.remove('open'));
+    grid.classList.toggle('focus', !close);
+    if (close) { open = null; return; }
+    open = tile;
+    const p = tile.dataset.p, drawer = drawerFor(tile);
+    fill(drawer, p);
+    tile.setAttribute('aria-expanded', 'true');
+    tile.classList.add('sel');
+  };
+  const after = () => {
+    if (close) { history.replaceState(null, '', location.pathname); return; }
+    const drawer = drawerFor(tile);
+    requestAnimationFrame(() => drawer.classList.add('open'));
+    history.replaceState(null, '', '#' + tile.dataset.p);
+    if (scroll) {
+      const y = grid.getBoundingClientRect().top + scrollY - 96;
+      GS.scrollTo ? GS.scrollTo(y, { offset: 0 }) : scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
+  if (document.startViewTransition && !reduceMotion) {
+    const vt = document.startViewTransition(apply);
+    vt.ready.catch(() => {}); vt.finished.catch(() => {});
+    vt.updateCallbackDone.then(after, after);
+  }
+  else { apply(); after(); }
 }
 tiles.forEach(t => t.addEventListener('click', () => toggle(t)));
 
 /* ---- shower thumbnails from the 3D studio (cached for the session) ---- */
 let thumbs = null, thumbsPromise = null;
-const KEY = 'gs-shower-thumbs-v1';
+const KEY = 'gs-shower-thumbs-v3';
 function loadThumbs(drawer) {
   const apply = (map) => drawer.querySelectorAll('img[data-thumb]').forEach(img => {
     const src = map && map[img.dataset.thumb];
