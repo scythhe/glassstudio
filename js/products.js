@@ -1,14 +1,10 @@
 /* Products page: 2×2 product squares; clicking one drops down its types.
-   Every type gets a thumbnail rendered live by the 3D studio and opens in the builder. */
+   Every type has a ready-made picture (assets/img/types/<product>-<type>.webp) and opens in the 3D builder. */
+import { TYPE_NAMES } from './catalog.js';
+
 const T = (ka, en) => window.GS.T(ka, en);
 
-const TYPES = {
-  shower: [['hinged', 'ანჯამიანი', 'Hinged'], ['walkin', 'Walk-in პანელი', 'Walk-in panel'], ['sliding', 'გასაწევი', 'Sliding'], ['pivot', 'პივოტური', 'Pivot'], ['ushape', 'U-ფორმის', 'U-shaped'], ['niche', 'ნიშაში განთავსებული', 'In-niche'], ['pentagon', 'ხუთკუთხა', 'Pentagonal'], ['bathscreen', 'აბაზანის ტიხარი', 'Bath screen']],
-  partition: [['frameless', 'უჩარჩო', 'Frameless'], ['slim', 'თხელი პროფილი', 'Slim profile'], ['loft', 'ლოფტი', 'Loft grid']],
-  mirror: [['rect', 'მართკუთხა', 'Rectangle'], ['rounded', 'მომრგვალებული', 'Rounded'], ['oval', 'ოვალური', 'Oval'], ['arch', 'თაღოვანი', 'Arch']],
-  railing: [['standoff', 'წერტილოვანი სამაგრი', 'Point fixing'], ['channel', 'ალუმინის არხი', 'Base channel'], ['spigot', 'სპიგოტები', 'Spigots']],
-};
-const FALLBACK = { shower: 'r-shower.jpg', partition: 'r-partition.jpg', mirror: 'r-mirror.jpg', railing: 'r-railing.jpg' };
+const FALLBACK = { shower: 'r-shower.webp', partition: 'r-partition.webp', mirror: 'r-mirror.webp', railing: 'r-railing.webp' };
 const TITLES = {
   shower: ['აირჩიე საშხაპის ტიპი', 'Choose a shower type', 'არჩეული ტიპი გაიხსნება 3D-ში — შენ თვითონ ააწყობ საშხაპეს.', 'Your chosen type opens in 3D — you build the shower yourself.'],
   partition: ['აირჩიე ტიხრის სისტემა', 'Choose a partition system', 'არჩეული სისტემა გაიხსნება 3D-ში — მინას, კარსა და ზომას თვითონ შეარჩევ.', 'Your system opens in 3D — pick the glass, door and size yourself.'],
@@ -20,20 +16,25 @@ const grid = document.getElementById('pgrid');
 const tiles = [...grid.querySelectorAll('.ptile')];
 let open = null;
 
+/* scroll the products to the top of the screen */
+function bring() {
+  const y = grid.getBoundingClientRect().top + scrollY - 96;
+  GS.scrollTo ? GS.scrollTo(y, { offset: 0 }) : scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
 function drawerFor(tile) { return document.getElementById(tile.getAttribute('aria-controls')); }
 
 function fill(drawer, p) {
-  const [tka, ten, dka, den] = TITLES[p];
-const items = TYPES[p].map(([k, ka, en], i) => `<a class="ttile" href="builder.html?product=${p}&type=${k}" style="--i:${i}">
-    <span class="tt-ph"><img data-thumb="${k}" alt=""><span class="tt-3d">3D</span></span>
+  const [tka, ten, dka, den] = TITLES[p], types = Object.entries(TYPE_NAMES[p]);
+  const items = types.map(([k, [ka, en]], i) => `<a class="ttile" href="builder.html?product=${p}&type=${k}" style="--i:${i}">
+    <span class="tt-ph"><img src="assets/img/types/${p}-${k}.webp" width="560" height="560" decoding="async" alt=""><span class="tt-3d">3D</span></span>
     <span class="tt-name"><b>${String(i + 1).padStart(2, '0')}</b>${T(ka, en)}</span></a>`).join('');
   drawer.style.setProperty('--ax', '50%');
   drawer.querySelector('.pd-body').innerHTML = `
     <div class="pd-head"><div><h3>${T(tka, ten)}</h3><p>${T(dka, den)}</p></div>
       <button class="pd-close" type="button" aria-label="Close">×</button></div>
-    <div class="tt-grid tt-${TYPES[p].length}">${items}</div>`;
+    <div class="tt-grid tt-${types.length}">${items}</div>`;
   drawer.querySelector('.pd-close').addEventListener('click', () => toggle(null));
-  loadThumbs(drawer, p);
+  showPictures(drawer, p);
 }
 
 /* opening a product: the others step away, the chosen one becomes a banner
@@ -61,10 +62,7 @@ function toggle(tile, scroll = true, animate = true) {
     const drawer = drawerFor(tile);
     requestAnimationFrame(() => drawer.classList.add('open'));
     history.replaceState(null, '', '#' + tile.dataset.p);
-    if (scroll) {
-      const y = grid.getBoundingClientRect().top + scrollY - 96;
-      GS.scrollTo ? GS.scrollTo(y, { offset: 0 }) : scrollTo({ top: y, behavior: 'smooth' });
-    }
+    if (scroll) bring();
   };
   if (animate && document.startViewTransition && !reduceMotion) {
     const vt = document.startViewTransition(apply);
@@ -75,27 +73,37 @@ function toggle(tile, scroll = true, animate = true) {
 }
 tiles.forEach(t => t.addEventListener('click', () => toggle(t)));
 
-/* ---- type thumbnails rendered by the 3D studio (cached per product for the session) ---- */
-const thumbs = {}, pending = {};
-const KEY = (p) => `gs-thumbs-${p}-v4`;
-function loadThumbs(drawer, p) {
-  const apply = (map) => drawer.querySelectorAll('img[data-thumb]').forEach(img => {
-    img.src = (map && map[img.dataset.thumb]) || `assets/img/${FALLBACK[p]}`;
-    img.onload = () => img.closest('.tt-ph').classList.add('ready');
-  });
-  if (thumbs[p]) return apply(thumbs[p]);
-  try { const c = sessionStorage.getItem(KEY(p)); if (c) { thumbs[p] = JSON.parse(c); return apply(thumbs[p]); } } catch (e) {}
-  pending[p] = pending[p] || import('./studio3d.js')
-    .then(m => m.renderThumbnails(p, m.TYPES[p], 560))
-    .then(map => { thumbs[p] = map; try { sessionStorage.setItem(KEY(p), JSON.stringify(map)); } catch (e) {} return map; })
-    .catch(e => { console.warn('3D thumbnails unavailable', e); return null; });
-  pending[p].then(map => { if (drawer.isConnected) apply(map || {}); });
+/* ---- type pictures: fade in when loaded; a missing one falls back to the product photo ---- */
+function showPictures(drawer, p) {
+  const done = [...drawer.querySelectorAll('.tt-ph img')].map(img => new Promise(settled => {
+    img.onload = () => { img.closest('.tt-ph').classList.add('ready'); settled(); };
+    img.onerror = () => { img.onerror = settled; img.src = `assets/img/${FALLBACK[p]}`; };
+  }));
+  Promise.all(done).then(() => { if (drawer.isConnected) prefetchEngine(); });
 }
 
+/* ---- the builder opens faster: its 3D engine is fetched while the visitor chooses,
+   and the builder page itself as soon as a type is pointed at ---- */
+const prefetched = new Set();
+function prefetch(href, attrs = {}) {
+  if (prefetched.has(href)) return;
+  prefetched.add(href);
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', ...attrs, href }));
+}
+function prefetchEngine() {
+  const net = navigator.connection;
+  if (net && (net.saveData || /2g/.test(net.effectiveType))) return;
+  (window.requestIdleCallback || setTimeout)(() => prefetch('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', { as: 'script', crossOrigin: '' }));
+}
+const intent = (e) => { const a = e.target.closest?.('.ttile'); if (a) prefetch(a.href); };
+['pointerover', 'touchstart', 'focusin'].forEach(type => grid.addEventListener(type, intent, { passive: true }));
+
 /* open from #hash (home page links) */
-const h = location.hash.slice(1);
-const start = tiles.find(t => t.dataset.p === h);
+const asked = () => tiles.find(t => t.dataset.p === location.hash.slice(1));
+const start = asked();
 // arriving with #shower etc. opens that product straight away (no transition while the page is still loading)
 if (start) toggle(start, false, false);
-addEventListener("load", () => { if (start && open === start) setTimeout(() => { const y = grid.getBoundingClientRect().top + scrollY - 96; GS.scrollTo ? GS.scrollTo(y, { offset: 0 }) : scrollTo({ top: y }); }, 150); });
-document.addEventListener('gs:lang', () => { if (open) { const o = open; open = null; toggle(o, false); } });
+addEventListener('load', () => { if (start && open === start) setTimeout(bring, 150); });
+// product links in the footer of this very page
+addEventListener('hashchange', () => { const t = asked(); if (t && t !== open) toggle(t); });
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="#"]'); if (open && a && a.pathname === location.pathname && a.hash === '#' + open.dataset.p) { e.preventDefault(); bring(); } });

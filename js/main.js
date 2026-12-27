@@ -24,7 +24,7 @@
     <div class="wrap">
       <div class="tb-l">
         <a href="tel:+995598293386">+995 598 29 33 86</a>
-        <a href="buy.html">${T('უფასო აზომვა თბილისში', 'Free measurement in Tbilisi')}</a>
+        <a href="contact.html">${T('უფასო აზომვა თბილისში', 'Free measurement in Tbilisi')}</a>
       </div>
       <div class="lang" role="group" aria-label="Language">
         <button data-lang="ka" aria-pressed="${lang === 'ka'}">KA</button><i></i>
@@ -35,21 +35,21 @@
   <header class="hdr" id="hdr">
     <div class="wrap">
       <a class="brand" href="index.html" aria-label="Glass Studio">
-        <img src="assets/img/logo-mark.jpg" alt="" width="46" height="46">
+        <img src="assets/img/logo-mark-138.webp" alt="" width="46" height="46">
         <span>GLASS STUDIO</span>
       </a>
       <nav class="nav" aria-label="Main">
         ${NAV.map(([k, h, ka, en]) => `<a href="${h}" class="${k === page ? 'active' : ''}">${T(ka, en)}</a>`).join('')}
-        <a href="buy.html" class="nav-buy glass ${page === 'buy' ? 'active' : ''}">${T('შეძენა', 'Buy')}</a>
+        <a href="products.html" class="nav-buy glass ${page === 'products' ? 'active' : ''}">${T('შეძენა', 'Buy')}</a>
       </nav>
       <button class="burger" aria-label="Menu"><i></i><i></i></button>
     </div>
   </header>
   <div class="mmenu" aria-hidden="true">
-    ${[...NAV, ['buy', 'buy.html', 'შეძენა', 'Buy']].map(([k, h, ka, en], i) => `<a href="${h}"><span style="transition-delay:${i * 60 + 200}ms">${T(ka, en)}</span></a>`).join('')}
+    ${[...NAV, ['buy', 'products.html', 'შეძენა', 'Buy']].map(([k, h, ka, en], i) => `<a href="${h}"><span style="transition-delay:${i * 60 + 200}ms">${T(ka, en)}</span></a>`).join('')}
     <div class="mm-foot"><span>+995 598 29 33 86</span><span>info@glassstudio.ge</span></div>
   </div>
-  <a class="buy-fab glass" href="buy.html#buy" data-magnetic aria-label="Buy">
+  <a class="buy-fab glass" href="products.html" data-magnetic aria-label="Buy">
     <span class="fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l3 2-2 14 7-3 7 3-2-14 3-2"/><path d="M9 4l3 3 3-3"/></svg></span>
     <span class="fab-dot"></span>
     ${T('შეძენა', 'Buy now')}
@@ -61,12 +61,12 @@
     <div class="wrap">
       <div class="ftr-top">
         <div class="ftr-brand">
-          <img src="assets/img/logo-lockup.jpg" alt="Glass Studio">
+          <img src="assets/img/logo-lockup-420.webp" alt="Glass Studio" width="420" height="340" loading="lazy" decoding="async">
           <p>${T('მინის პროდუქციის დიზაინი და მონტაჟი. საშხაპეები, ტიხრები, სარკეები და მოაჯირები - თქვენს სივრცეზე მორგებული.', 'Design and installation of glass products. Showers, partitions, mirrors and railings - tailored to your space.')}</p>
         </div>
         <div><h5>${T('ნავიგაცია', 'Navigate')}</h5><ul>
           ${NAV.map(([k, h, ka, en]) => `<li><a href="${h}">${T(ka, en)}</a></li>`).join('')}
-          <li><a href="buy.html">${T('შეძენა', 'Buy')}</a></li></ul></div>
+          <li><a href="products.html">${T('შეძენა', 'Buy')}</a></li></ul></div>
         <div><h5>${T('პროდუქცია', 'Products')}</h5><ul>
           <li><a href="products.html#shower">${T('მინის საშხაპე', 'Glass shower')}</a></li>
           <li><a href="products.html#partition">${T('ტიხარი', 'Partition')}</a></li>
@@ -78,7 +78,7 @@
           <li>${T('თბილისი, საქართველო', 'Tbilisi, Georgia')}</li>
           <li class="muted">${T('ორშ–შაბ 10:00–19:00', 'Mon–Sat 10:00–19:00')}</li></ul></div>
       </div>
-      <div class="ftr-word silver" aria-hidden="true" data-fit>GLASS STUDIO</div>
+      <div class="ftr-word silver" aria-hidden="true" data-fit="679.66">GLASS STUDIO</div>
       <div class="ftr-bot">
         <span>© ${new Date().getFullYear()} Glass Studio. ${T('ყველა უფლება დაცულია.', 'All rights reserved.')}</span>
         <span><a href="#">Instagram</a> &nbsp;·&nbsp; <a href="#">Facebook</a> &nbsp;·&nbsp; <a href="#">${T('კონფიდენციალურობა', 'Privacy')}</a></span>
@@ -97,16 +97,18 @@
     if (fslot) fslot.outerHTML = footer;
 
     /* fit giant wordmarks exactly to their container width */
+    // until the display font is there its known width is used, so nothing below moves when it arrives
+    const fontIn = () => [...(document.fonts || [])].some(f => /Bodoni Moda/.test(f.family) && f.style === "normal" && f.status === "loaded");
     const fitAll = () => document.querySelectorAll("[data-fit]").forEach(el => {
       const cs = getComputedStyle(el.parentElement);
       const avail = el.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       el.style.fontSize = "100px"; el.style.width = "max-content";
-      const w = el.getBoundingClientRect().width;
+      const w = !fontIn() && +el.dataset.fit || el.getBoundingClientRect().width;
       el.style.width = "";
       el.style.fontSize = (100 * avail / w * .99).toFixed(2) + "px";
     });
     fitAll();
-    document.fonts && document.fonts.ready.then(fitAll);
+    if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.addEventListener("loadingdone", fitAll); }
     let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 80); });
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,16 +131,24 @@
     const initLenis = () => {
       if (lenis || !window.Lenis || reduce) return;
       lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
+      // frames are only requested while a scroll animation is running
+      let ticking = false;
+      const raf = (t) => { lenis.raf(t); ticking = lenis.animate.isRunning; if (ticking) requestAnimationFrame(raf); };
+      const go = lenis.scrollTo.bind(lenis);
+      lenis.scrollTo = (...args) => {
+        go(...args);
+        if (!ticking && lenis.animate.isRunning) { ticking = true; lenis.time = performance.now() - 16; requestAnimationFrame(raf); }
+      };
     };
     if (window.Lenis) initLenis(); else document.getElementById("lenis-js")?.addEventListener("load", initLenis);
     GS.scrollTo = (target, opts = {}) => {
-      if (lenis) lenis.scrollTo(target, { offset: -90, duration: 1.4, ...opts });
+      // on the way down the header shrinks to 72px and everything below it moves up by as much
+      const shrink = Math.max(0, (document.querySelector('.hdr')?.offsetHeight || 0) - 72);
+      if (lenis) lenis.scrollTo(target, { duration: 1.4, ...opts, offset: (opts.offset ?? -90) - shrink });
       else {
         const el = typeof target === 'string' ? document.querySelector(target) : target;
         const y = typeof target === 'number' ? target : el.getBoundingClientRect().top + scrollY - 90;
-        scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+        scrollTo({ top: y - shrink, behavior: reduce ? 'auto' : 'smooth' });
       }
     };
     document.addEventListener('click', (e) => {
@@ -153,11 +163,14 @@
       document.body.classList.toggle('menu-open');
       if (lenis) document.body.classList.contains('menu-open') ? lenis.stop() : lenis.start();
     });
+    matchMedia('(min-width: 1101px)').addEventListener('change', (e) => {          // a tablet was turned: the wide header has no button to close the menu
+      if (e.matches) { document.body.classList.remove('menu-open'); lenis?.start(); }
+    });
 
-    /* buy fab: on the buy page it returns you to the buy header */
+    /* buy fab: on the products page it scrolls to the product grid */
     const fab = document.querySelector('.buy-fab');
-    if (page === 'buy') {
-      fab.addEventListener('click', (e) => { e.preventDefault(); GS.scrollTo(0, { offset: 0 }); });
+    if (page === 'products') {
+      fab.addEventListener('click', (e) => { e.preventDefault(); GS.scrollTo(document.getElementById('pgrid').getBoundingClientRect().top + scrollY - 96, { offset: 0 }); });
     }
 
     /* split headings into words */
@@ -200,6 +213,23 @@
     }, { rootMargin: '0px 0px -12% 0px' });
     new Set([...document.querySelectorAll('[data-reveal="clip"]')].map(el => el.parentElement)).forEach(h => clipIO.observe(h));
 
+    /* photos that load only when they come near: section backgrounds, and lazy images in clipped boxes
+       (clipped content is invisible to the browser's own lazy loading, so their parent is watched) */
+    const nearIO = new IntersectionObserver((ents) => {
+      ents.forEach(en => {
+        if (!en.isIntersecting) return;
+        nearIO.unobserve(en.target);
+        [en.target, ...en.target.querySelectorAll(':scope > .lab-stage')].forEach(el => el.classList.add('near'));
+        en.target.querySelectorAll(':scope > [data-reveal="clip"] img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+      });
+    }, { rootMargin: '600px 0px' });
+    new Set([...document.querySelectorAll('.bgimg'), ...[...document.querySelectorAll('[data-reveal="clip"]')].map(el => el.parentElement)]).forEach(h => nearIO.observe(h));
+
+    /* endless glint animations rest while their box is off screen */
+    const farIO = new IntersectionObserver((ents) => ents.forEach(en => en.target.classList.toggle('far', !en.isIntersecting)), { rootMargin: '100px 0px' });
+    GS.restOffscreen = (els) => els.forEach(el => farIO.observe(el));
+    GS.restOffscreen(document.querySelectorAll('.lab'));
+
     /* counters */
     const cio = new IntersectionObserver((ents) => {
       ents.forEach(en => {
@@ -227,7 +257,6 @@
       const y = scrollY, vh = innerHeight;
       if (y !== lastY) {
         hdr && hdr.classList.toggle('scrolled', y > 40);
-        if (page === 'buy') document.body.classList.toggle('fab-hidden', y < 500);
         marquees.forEach(tr => {
           const r = tr.parentElement.getBoundingClientRect();
           if (r.bottom < -200 || r.top > vh + 200) return;
@@ -250,9 +279,8 @@
         }
         lastY = y;
       }
-      requestAnimationFrame(onScroll);
     };
-    if (!reduce) requestAnimationFrame(onScroll);
+    if (!reduce) { requestAnimationFrame(onScroll); addEventListener('scroll', onScroll, { passive: true }); }
     else { addEventListener('scroll', () => hdr && hdr.classList.toggle('scrolled', scrollY > 40)); }
 
     /* tilt + glare on glass cards */
@@ -302,12 +330,6 @@
       GS.toast(T('მადლობა! ჩვენი მენეჯერი დაგიკავშირდებათ 1 სამუშაო საათში.', 'Thank you! Our manager will contact you within one business hour.'));
       f.reset();
     }));
-
-    /* "from" prices pulled from the pricing engine so every page stays in sync */
-    if (window.GSP) document.querySelectorAll("[data-from]").forEach(el => {
-      const k = el.dataset.from, v = GSP.money(GSP.fromPrice(k, el.dataset.preset ? JSON.parse(el.dataset.preset) : {}));
-      el.innerHTML = k === "railing" ? T(`${v}-დან / მ`, `from ${v} / m`) : T(`${v}-დან`, `from ${v}`);
-    });
 
     requestAnimationFrame(() => document.body.classList.add("ready"));
     setTimeout(() => document.body.classList.add("ready"), 250);

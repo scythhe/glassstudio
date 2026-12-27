@@ -9,17 +9,13 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 <script async id="lenis-js" src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<link rel="modulepreload" href="js/catalog.js">
 <script type="module" src="js/products.js"></script>
 </head>
 <body data-page="products">
@@ -41,26 +37,26 @@
     <div class="wrap">
       <div class="pgrid" id="pgrid">
         <button class="ptile" data-p="shower" aria-expanded="false" aria-controls="drawerA" style="--i:0">
-          <img src="assets/img/r-shower.jpg" alt="">
+          <img src="assets/img/r-shower.webp" width="286" height="450" fetchpriority="high" alt="">
           <span class="pt-num">01</span>
           <span class="pt-name"><b class="l-ka">მინის საშხაპე</b><b class="l-en">Glass shower</b><small class="l-ka">8 ტიპი · 3D კონფიგურატორი</small><small class="l-en">8 types · 3D configurator</small></span>
           <span class="pt-plus" aria-hidden="true"></span>
         </button>
         <button class="ptile" data-p="partition" aria-expanded="false" aria-controls="drawerA" style="--i:1">
-          <img src="assets/img/r-partition.jpg" alt="">
+          <img src="assets/img/r-partition.webp" width="310" height="600" alt="">
           <span class="pt-num">02</span>
           <span class="pt-name"><b class="l-ka">ტიხარი</b><b class="l-en">Partition</b><small class="l-ka">3 სისტემა</small><small class="l-en">3 systems</small></span>
           <span class="pt-plus" aria-hidden="true"></span>
         </button>
         <div class="pdrawer" id="drawerA" data-row="0"><div class="pd-in"><div class="pd-body"></div></div></div>
         <button class="ptile" data-p="mirror" aria-expanded="false" aria-controls="drawerB" style="--i:2">
-          <img src="assets/img/r-mirror.jpg" alt="">
+          <img src="assets/img/r-mirror.webp" width="266" height="440" alt="">
           <span class="pt-num">03</span>
           <span class="pt-name"><b class="l-ka">სარკე</b><b class="l-en">Mirror</b><small class="l-ka">4 ფორმა</small><small class="l-en">4 shapes</small></span>
           <span class="pt-plus" aria-hidden="true"></span>
         </button>
         <button class="ptile" data-p="railing" aria-expanded="false" aria-controls="drawerB" style="--i:3">
-          <img src="assets/img/r-railing.jpg" alt="">
+          <img src="assets/img/r-railing.webp" width="254" height="420" alt="">
           <span class="pt-num">04</span>
           <span class="pt-name"><b class="l-ka">მოაჯირები</b><b class="l-en">Railings</b><small class="l-ka">3 სამაგრი სისტემა</small><small class="l-en">3 mounting systems</small></span>
           <span class="pt-plus" aria-hidden="true"></span>
@@ -82,8 +78,8 @@
     <div class="bgimg" data-py="80"></div>
     <div class="wrap">
       <h2 class="h-xl" data-split><span class="l-ka">გაიგე ფასი წამებში</span><span class="l-en">Your price in seconds</span></h2>
-      <p data-reveal><span class="l-ka">შეარჩიე ზომა, მინა და ფურნიტურა კალკულატორში - ფასს მაშინვე ნახავ. ონლაინ შეკვეთაზე −5%.</span><span class="l-en">Pick size, glass and hardware in the calculator and see your price instantly. −5% on online orders.</span></p>
-      <div class="cta-actions" data-reveal><a class="btn btn-solid" href="buy.html"><span class="l-ka">კალკულატორი</span><span class="l-en">Open calculator</span></a></div>
+      <p data-reveal><span class="l-ka">აირჩიე პროდუქტი და ტიპი, შეარჩიე მინა, ფურნიტურა და ზომა 3D-ში - ფასს მაშინვე ნახავ.</span><span class="l-en">Choose a product and type, pick the glass, hardware and size in 3D and see your price instantly.</span></p>
+      <div class="cta-actions" data-reveal><a class="btn btn-solid" href="#pgrid"><span class="l-ka">აირჩიე პროდუქტი</span><span class="l-en">Choose a product</span></a></div>
     </div>
   </section>
 </main>

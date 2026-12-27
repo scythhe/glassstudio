@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ka" data-lang="ka">
+<html lang="ka" data-lang="ka" class="sb-root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,18 +9,15 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nino-mtavruli-book@1.0.0/css/bpg-nino-mtavruli-book.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpg-nateli-mtavruli@1.0.0/css/bpg-nateli-mtavruli.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=DM+Sans:wght@300..600&family=Noto+Sans+Georgian:wght@300..600&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/buy.css">
 <link rel="stylesheet" href="css/builder.css">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+<link rel="modulepreload" href="js/catalog.js">
+<link rel="modulepreload" href="js/choice-art.js">
 <script type="module" src="js/builder.js"></script>
 </head>
 <body data-page="products" class="sb-page">
@@ -28,26 +25,32 @@
 <script src="js/main.js"></script>
 
 <main class="sb">
-  <section class="sb-stage" id="sbStage" aria-label="3D preview">
-    <canvas id="sbCanvas"></canvas>
-    <div class="sb-loading" id="sbLoading"><i></i><span class="l-ka">3D სივრცე იტვირთება…</span><span class="l-en">Loading 3D room…</span></div>
+  <section class="sb-stage" id="sbStage" aria-label="3D">
+    <!-- a picture of the type until the 3D model is ready; same files as on the Products page -->
+    <img class="sb-poster" id="sbPoster" alt="" width="560" height="560" fetchpriority="high">
+    <script>(function (q, i) { var p = q.get('product') || 'shower', t = q.get('type') || { shower: 'walkin', partition: 'frameless', mirror: 'rect', railing: 'standoff' }[p]; i.onerror = function () { i.remove(); }; i.src = 'assets/img/types/' + encodeURIComponent(p + '-' + t) + '.webp'; })(new URLSearchParams(location.search), document.getElementById('sbPoster'));</script>
+    <canvas id="sbCanvas" tabindex="0" aria-label="3D მოდელი: ისრები — მოტრიალება, Enter — კარი / 3D model: arrow keys turn it, Enter opens the door"></canvas>
+    <svg class="sb-lines" id="sbLines" aria-hidden="true"></svg>
+    <div class="sb-over" id="sbOver"><div class="sb-call" id="sbCall"><i></i><span></span></div></div>
     <div class="sb-top">
-      <a class="sb-back" id="sbBackLink" href="products.html" aria-label="Back to types">←</a>
+      <a class="sb-back" id="sbBackLink" href="products.html" aria-label="უკან / Back">←</a>
       <div><span class="eyebrow" id="sbProduct"></span><strong id="sbType"></strong></div>
-      <span class="live"><i></i><span class="l-ka">ცოცხალი 3D</span><span class="l-en">Live 3D</span></span>
     </div>
-    <span class="sb-dim" id="dimW"></span>
-    <span class="sb-dim" id="dimH"></span>
-    <div class="sb-chips" id="sbChips"></div>
-    <p class="sb-hint"><span class="l-ka">გადაათრიე — მოატრიალე · ბორბალი — მიახლოება</span><span class="l-en">Drag to rotate · scroll to zoom</span></p>
+    <div class="sb-tools">
+      <button class="sb-tool" id="sbDoor" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4.500h9V21M3 21h18M14 4.500l5 2V19l-5 2"/><path d="M16.300 12.200v1.600"/></svg><span></span></button>
+      <div class="sb-side" id="sbSide" role="group" hidden><button class="sb-tool" type="button" data-side="out"><span class="l-ka">ხედი გარედან</span><span class="l-en">From outside</span></button><button class="sb-tool" type="button" data-side="in"><span class="l-ka">ხედი ტერასიდან</span><span class="l-en">From the terrace</span></button></div>
+      <button class="sb-tool" id="sbReset" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 4 13.500"/></svg><span class="l-ka">საწყისი ხედი</span><span class="l-en">Reset view</span></button>
+      <p class="sb-hint" id="sbHint"></p>
+    </div>
+    <div class="sb-loading" id="sbLoading"><i></i><span><span class="l-ka">3D იტვირთება…</span><span class="l-en">Loading 3D…</span></span></div>
   </section>
 
-  <section class="sb-panel" aria-live="polite">
-    <div class="sb-progress"><span id="sbStep"></span><i><b id="sbBar"></b></i></div>
-    <div class="sb-q" id="sbQ"></div>
+  <section class="sb-panel">
+    <div class="sb-head"><span class="eyebrow"><span class="l-ka">შენი არჩევანი</span><span class="l-en">Your choices</span></span><span id="sbCount" aria-live="polite"></span><div class="sb-seg" id="sbSeg" aria-hidden="true"></div></div>
+    <ol class="sb-steps" id="sbSteps"></ol>
     <div class="sb-nav">
       <button class="link" id="sbPrev" type="button">← <span class="l-ka">უკან</span><span class="l-en">Back</span></button>
-      <button class="btn btn-solid" id="sbNext" type="button" hidden></button>
+      <button class="btn btn-solid" id="sbNext" type="button"></button>
     </div>
   </section>
 </main>
