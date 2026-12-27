@@ -230,22 +230,6 @@
     GS.restOffscreen = (els) => els.forEach(el => farIO.observe(el));
     GS.restOffscreen(document.querySelectorAll('.lab'));
 
-    /* counters */
-    const cio = new IntersectionObserver((ents) => {
-      ents.forEach(en => {
-        if (!en.isIntersecting) return;
-        cio.unobserve(en.target);
-        const el = en.target, end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now(), dur = 1800;
-        const step = (t) => {
-          const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-          el.textContent = Math.round(end * e).toLocaleString('en-US').replace(/,/g, ' ') + suf;
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-    }, { threshold: .5 });
-    document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
-
     /* scroll-linked effects */
     const hdr = document.getElementById('hdr');
     const marquees = [...document.querySelectorAll('.marquee .track')];

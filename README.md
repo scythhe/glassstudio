@@ -46,6 +46,6 @@ The site has to sell, so it has to open quickly. Compressed size at load, measur
 - No live 3D outside the builder: use a picture.
 
 ## Before launch
-- Phone, email, address, project names, stats and every price outside the real price list (see *Where to edit*) are **placeholders**.
+- Phone, email, address, project names and every price outside the real price list (see *Where to edit*) are **placeholders**.
 - Order and contact forms have **no backend yet** — the order payload is logged in `js/builder.js` (search `NOTE: no backend`); connect it to email/CRM.
 - Photos are cropped from the one supplied collage (`assets/img/`); swap in real project photography when available.

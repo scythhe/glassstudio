@@ -382,19 +382,16 @@ html[data-lang="en"] .rcard .nm { text-transform: uppercase; }
 .marquee .track em { font-style: italic; color: transparent; -webkit-text-stroke: 1px rgba(236,235,233,.55); }
 .marquee .track i { width: .5em; height: .08em; background: var(--cyan); display: inline-block; transform: skewX(-20deg); }
 
-/* ---------- why / stats ---------- */
+/* ---------- why ---------- */
 .why-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: clamp(50px, 7vw, 100px); }
-.why-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 18px; align-items: end; }
+/* text beside the photos: they are small files, so they stay at about a third of the width each */
+.why { display: grid; grid-template-columns: 1.25fr 2fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+.why .why-head { grid-template-columns: 1fr; gap: 32px; min-width: 0; margin: 0; }
+.why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: end; }
 .why-grid .p1 { aspect-ratio: 4/5; overflow: hidden; }
 .why-grid .p2 { aspect-ratio: 4/6; overflow: hidden; }
 .why-grid img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.stat { background: var(--bg); padding: 28px 24px; }
-.sec-2 .stat { background: var(--bg-2); }
-.stat b { display: block; font-family: var(--serif); font-variation-settings: "opsz" 11; font-weight: 400; font-size: clamp(40px, 4.4vw, 64px); line-height: 1; }
-.stat span { display: block; margin-top: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
-@media (max-width: 360px) { .stat { padding: 24px 12px; } .stat b { font-size: 34px; white-space: nowrap; } }
-@media (max-width: 860px) { .why-head, .why-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .why, .why-head, .why-grid { grid-template-columns: 1fr; } }
 
 /* ---------- glass lab (interactive) ---------- */
 .lab { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(32px, 5vw, 80px); align-items: center; }
@@ -648,9 +645,9 @@ body.menu-open .buy-fab { opacity: 0; pointer-events: none; }
 
 /* ---------- label typeface (Georgian labels use BPG Nateli Mtavruli) ---------- */
 .eyebrow, .nav a, .link, .btn, .topbar, .chip, .crumb, .caps, .shard-label b, .shard-label small,
-.rcard .meta, .stat span, .ftr h5, .fld label, .scroll-cue, .coll .num, .mmenu .mm-foot, .buy-fab,
+.rcard .meta, .ftr h5, .fld label, .scroll-cue, .coll .num, .mmenu .mm-foot, .buy-fab,
 .sw, .lab-pane .tag, .lab-stage::after, .check, .toast { font-family: var(--label); }
-html[data-lang="ka"] :is(.nav a, .eyebrow, .link, .btn, .chip, .caps, .crumb, .buy-fab, .rcard .meta, .stat span, .ftr h5, .fld label) { letter-spacing: .07em; }
+html[data-lang="ka"] :is(.nav a, .eyebrow, .link, .btn, .chip, .caps, .crumb, .buy-fab, .rcard .meta, .ftr h5, .fld label) { letter-spacing: .07em; }
 html[data-lang="ka"] .nav a { font-size: 13.5px; }
 .intro p { font-family: var(--sans); font-size: 15px; letter-spacing: .02em; text-transform: none; line-height: 1.8; }
 .lab-links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 28px; }
